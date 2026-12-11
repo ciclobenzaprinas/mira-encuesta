@@ -117,9 +117,50 @@ mark{background:#ffe58a;color:#3a2c00;border-radius:4px;padding:0 3px}
 @media(max-width:520px){.hr{grid-template-columns:1fr auto}.hl{grid-column:1/-1;-webkit-line-clamp:3}}
 @media(prefers-reduced-motion:reduce){.live{animation:none}.ht i,.col .cb i{transition:none}}
 @media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+
+/* ===== Identidad MIRA: fondo de partículas y animaciones ===== */
+#fx{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+header,.bar,main{position:relative;z-index:1}.nav{z-index:2}
+header{background:linear-gradient(120deg,var(--deep) 0%,#0e5d5a 55%,#0b4a4a 100%);background-size:200% 100%;animation:sheen 14s ease-in-out infinite alternate;box-shadow:0 2px 18px #0b4a4a33}
+@keyframes sheen{to{background-position:100% 0}}
+header .logo{transition:transform .4s cubic-bezier(.2,.8,.2,1)}header .logo:hover{transform:scale(1.06) rotate(-2deg)}
+.scr-in>*{animation:scrIn .45s cubic-bezier(.2,.8,.2,1) both}
+.scr-in>*:nth-child(2){animation-delay:.04s}.scr-in>*:nth-child(3){animation-delay:.08s}.scr-in>*:nth-child(4){animation-delay:.12s}.scr-in>*:nth-child(5){animation-delay:.16s}.scr-in>*:nth-child(6){animation-delay:.2s}.scr-in>*:nth-child(n+7){animation-delay:.24s}
+.scr-back>*{animation-name:scrBack}
+@keyframes scrIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes scrBack{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}
+.scr-in .opts>*{animation:optIn .4s cubic-bezier(.2,.8,.2,1) both}
+.scr-in .opts>*:nth-child(1){animation-delay:.1s}.scr-in .opts>*:nth-child(2){animation-delay:.14s}.scr-in .opts>*:nth-child(3){animation-delay:.18s}.scr-in .opts>*:nth-child(4){animation-delay:.22s}.scr-in .opts>*:nth-child(5){animation-delay:.26s}.scr-in .opts>*:nth-child(6){animation-delay:.3s}.scr-in .opts>*:nth-child(n+7){animation-delay:.34s}
+@keyframes optIn{from{opacity:0;transform:translateX(-12px)}to{opacity:1;transform:none}}
+.opt,.btn,.tabs button,.adm{transition:transform .15s ease,background-color .2s,border-color .2s,box-shadow .2s,color .2s}
+.opt:hover{box-shadow:0 4px 16px #0b4a4a1f}.opt:active,.btn:active,.adm:active{transform:scale(.97)}
+.opt[aria-pressed=true]{animation:pick .35s cubic-bezier(.2,.8,.2,1)}
+@keyframes pick{40%{transform:scale(1.025)}}
+.opt[aria-pressed=true] .k{transition:box-shadow .25s,background-color .25s}
+.modal{animation:fadeIn .22s ease both;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.modal>div{animation:popIn .32s cubic-bezier(.2,.9,.25,1.15) both}
+.modal.out{animation:fadeOut .18s ease both}.modal.out>div{animation:popOut .18s ease both}
+@keyframes fadeIn{from{opacity:0}}@keyframes fadeOut{to{opacity:0}}
+@keyframes popIn{from{opacity:0;transform:translateY(18px) scale(.94)}}
+@keyframes popOut{to{opacity:0;transform:translateY(10px) scale(.96)}}
+.tabs{position:relative}
+.tabs button[aria-selected=true]{animation:tabOn .35s ease}
+@keyframes tabOn{from{border-bottom-color:transparent}}
+.adm-it dl{animation:drop .3s cubic-bezier(.2,.8,.2,1) both;transform-origin:top}
+@keyframes drop{from{opacity:0;transform:scaleY(.85) translateY(-6px)}}
+.card,.stats>div,.adm-it{transition:box-shadow .25s,transform .25s}
+.ht i{transition:width .8s cubic-bezier(.2,.8,.2,1)}
+.scr-in .ht i{animation:grow .9s cubic-bezier(.2,.8,.2,1) both .15s}
+@keyframes grow{from{width:0}}
+.scr-in .ring{animation:ringIn .9s cubic-bezier(.2,.8,.2,1) both .1s}
+@keyframes ringIn{from{opacity:0;transform:scale(.8) rotate(-30deg)}}
+.bar i{transition:width .45s cubic-bezier(.2,.8,.2,1)!important;box-shadow:0 0 10px var(--acc)}
+@media(prefers-reduced-motion:reduce){header{animation:none}.scr-in>*,.scr-in .opts>*,.opt[aria-pressed=true],.modal,.modal>div,.modal.out,.modal.out>div,.tabs button[aria-selected=true],.adm-it dl,.scr-in .ht i,.scr-in .ring{animation:none!important}.bar i{transition:none!important}}
+@media print{#fx{display:none}}
 </style>
 </head>
 <body>
+<canvas id="fx" aria-hidden="true"></canvas>
 <header><img src="logo.svg" alt="MIRA" class="logo" width="98" height="35"><b id="hd">Encuesta</b>
 <select id="lang" aria-label="Idioma / Language"><option value="es">Español</option><option value="en">English</option><option value="pt">Português</option></select>
 <button class="adm" id="adm" type="button" aria-label="Administrador" title="Administrador"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M7 11V8a5 5 0 0 1 10 0v3M5 11h14v10H5z"/></svg></button>
@@ -476,6 +517,24 @@ admTabsBind();$('#af2').onchange=e=>{admF=e.target.value;admRes()};$('#af3').onc
 setInterval(()=>{if(!admOn||admTab!=='res'||!document.getElementById('af2')||document.querySelector('.modal'))return;const a=admRows(),sig=JSON.stringify(a).length+':'+a.length;if(sig===admSig)return;const y=scrollY;admRes();scrollTo(0,y)},3000);
 addEventListener('storage',e=>{if(e.key===KEY)syncPaint();if(e.key===KEY&&admOn&&admTab!=='res'){const y=scrollY;admin();scrollTo(0,y)}});
 $('#adm').onclick=admPrompt;lockPaint();
+/* ===== Animación de cambio de pantalla: solo cuando cambia la pantalla (no en refrescos en vivo) ===== */
+(function(){const main=document.getElementById('m');let last='',lastI=-1;const key=()=>{const h=main.querySelector('h1,h2');return(h?h.textContent:'')+'|'+(admOn?'adm:'+admTab:'')+'|'+(st&&!st.end&&st.cons?.ok?'q'+st.i:'')};
+new MutationObserver(()=>{const k=key();if(k===last)return;const back=st&&typeof st.i==='number'&&st.i<lastI;last=k;lastI=st&&typeof st.i==='number'?st.i:-1;main.classList.remove('scr-in','scr-back');void main.offsetWidth;main.classList.add('scr-in');if(back)main.classList.add('scr-back')}).observe(main,{childList:true})})();
+/* Cierre animado de ventanas: se intercepta remove() de .modal */
+(function(){const rm=Element.prototype.remove;const rd=matchMedia('(prefers-reduced-motion: reduce)');Element.prototype.remove=function(){if(this.classList&&this.classList.contains('modal')&&!rd.matches&&!this.classList.contains('out')){this.classList.add('out');this.style.pointerEvents='none';setTimeout(()=>rm.call(this),180);return}return rm.call(this)}})();
+/* ===== Fondo de partículas (MIRA): ligero, se pausa en segundo plano y respeta "reducir movimiento" ===== */
+(function(){const c=document.getElementById('fx');if(!c||!c.getContext)return;const x=c.getContext('2d'),rd=matchMedia('(prefers-reduced-motion: reduce)'),dk=matchMedia('(prefers-color-scheme: dark)');let W,H,D,P=[],raf=0,px=-999,py=-999;
+const dark=()=>{const t=document.documentElement.dataset.theme;return t?t==='dark':dk.matches};
+function size(){D=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;c.width=W*D;c.height=H*D;x.setTransform(D,0,0,D,0,0);const n=Math.round(Math.min(70,Math.max(24,W*H/22000)));P=Array.from({length:n},(_,i)=>({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.25,vy:(Math.random()-.5)*.25,r:1.2+Math.random()*2.4,a:i%5===0}))}
+function draw(){const dm=dark(),ln=dm?'57,208,166':'11,74,74',L=130;x.clearRect(0,0,W,H);
+for(const p of P){p.x+=p.vx;p.y+=p.vy;if(p.x<-10)p.x=W+10;if(p.x>W+10)p.x=-10;if(p.y<-10)p.y=H+10;if(p.y>H+10)p.y=-10;const dx=p.x-px,dy=p.y-py,d2=dx*dx+dy*dy;if(d2<14400){const f=(1-d2/14400)*.6;p.x+=dx/120*f;p.y+=dy/120*f}}
+for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++){const a=P[i],b=P[j],dx=a.x-b.x,dy=a.y-b.y,d=Math.hypot(dx,dy);if(d<L){x.strokeStyle=`rgba(${ln},${(1-d/L)*(dm?.26:.22)})`;x.lineWidth=1;x.beginPath();x.moveTo(a.x,a.y);x.lineTo(b.x,b.y);x.stroke()}}
+for(const p of P){x.beginPath();x.arc(p.x,p.y,p.r,0,7);x.fillStyle=p.a?`rgba(57,208,166,${dm?.75:.6})`:`rgba(${ln},${dm?.42:.36})`;x.fill();if(p.a){x.beginPath();x.arc(p.x,p.y,p.r*3.2,0,7);x.fillStyle='rgba(57,208,166,.08)';x.fill()}}}
+function loop(){draw();raf=requestAnimationFrame(loop)}
+function start(){cancelAnimationFrame(raf);if(rd.matches||document.hidden){draw();return}loop()}
+size();start();addEventListener('resize',()=>{size();start()});document.addEventListener('visibilitychange',start);rd.addEventListener?.('change',start);
+addEventListener('pointermove',e=>{px=e.clientX;py=e.clientY},{passive:true});addEventListener('pointerleave',()=>{px=py=-999})})();
+
 try{if('serviceWorker'in navigator&&location.protocol==='https:'&&window.top===window)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 try{localStorage.removeItem('encuesta_v2_correos_pendientes')}catch(e){}
 document.documentElement.lang=lang;render();
