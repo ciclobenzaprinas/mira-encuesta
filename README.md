@@ -1,0 +1,7 @@
+# MIRA · Encuesta
+
+App web (PWA) de la encuesta del estudio MIRA. Este repositorio contiene **solo el código**; las respuestas de los participantes nunca se guardan aquí.
+
+- Las respuestas se guardan primero en el dispositivo (funciona sin señal) y se envían a Firebase Firestore cuando hay conexión.
+- Las tablets solo pueden crear registros. Para leer, exportar o borrar datos hay que iniciar sesión como administrador en el panel (código local + cuenta de Firebase).
+- Las reglas de seguridad de la base de datos están en `firestore.rules` y se pegan en Firebase → Firestore → Reglas.

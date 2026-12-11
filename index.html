@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MIRA · Encuesta de medicamentos</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="claude:search" content="Formulario de encuesta multilingüe (español, inglés, portugués) sobre uso de medicamentos e información de salud, para aplicar en farmacias desde una tablet o celular. Una pregunta por pantalla con botones grandes, barra de progreso y saltos automáticos. Guarda las respuestas en el dispositivo, registra rechazos y exporta un CSV codificado.">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0b4a4a">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calma clínica, amable con adultos mayores; sin juicio de valor.
+   IDEA: la ficha de atención de un mesón de farmacia: una pregunta, una respuesta, siguiente.
+   PICTURE: la pregunta misma, grande, con opciones como fichas táctiles.
+   COLOUR/TYPE: verde petróleo profundo #0b4a4a, blanco, acento menta #39d0a6; Atkinson Hyperlegible.
+   LAYOUT: una columna de 640px, barra superior con sitio e idioma, progreso fino. */
+:root{color-scheme:light dark;--bg:light-dark(#f6f8f7,#0d1716);--card:light-dark(#ffffff,#13211f);--ink:light-dark(#0f1f1e,#e8f1ef);--mute:light-dark(#53686a,#9bb3b0);--line:light-dark(#d5e0de,#26413d);--deep:#0b4a4a;--acc:#39d0a6;--sel:light-dark(#e2f7f0,#123a33)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+header{background:var(--deep);color:#fff;padding:12px max(4vw,16px);display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+header b{font-size:15px;flex:1 1 auto;opacity:.85;font-weight:400}
+header .logo{height:35px;width:auto;flex:none;display:block}
+@media(max-width:600px){header b{flex:1 1 0;font-size:0}}
+header select{font:inherit;font-size:16px;background:#ffffff1a;color:#fff;border:1px solid #ffffff55;border-radius:10px;padding:8px 10px;min-height:44px}
+header select option{color:#000}
+.bar{height:6px;background:var(--line)}.bar i{display:block;height:100%;background:var(--acc);width:0;transition:width .3s}
+main{max-width:680px;margin:0 auto;padding:clamp(20px,4vw,44px) max(4vw,16px) 120px}
+h1{font-size:clamp(26px,4.4vw,36px);line-height:1.12;margin:0 0 10px;text-wrap:balance}
+h2{font-size:20px;margin:28px 0 8px}
+.hint{color:var(--mute);margin:0 0 20px}
+.sec{font-size:14px;color:var(--mute);margin:0 0 8px}
+.opts{display:grid;gap:10px}
+.opt{display:flex;gap:12px;align-items:center;width:100%;text-align:start;font:inherit;color:inherit;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:14px 16px;min-height:56px;cursor:pointer}
+.opt:hover{border-color:var(--acc)}
+.opt[aria-pressed=true]{border-color:var(--deep);background:var(--sel)}
+:root[data-theme=dark] .opt[aria-pressed=true]{border-color:var(--acc)}
+.opt .k{flex:none;width:24px;height:24px;border:2px solid var(--mute);border-radius:50%}
+.opt.m .k{border-radius:6px}
+.opt[aria-pressed=true] .k{background:var(--acc);border-color:var(--acc);box-shadow:inset 0 0 0 4px var(--card)}
+input[type=text],input[type=number]{font:inherit;font-size:20px;width:100%;padding:14px 16px;border:2px solid var(--line);border-radius:14px;background:var(--card);color:inherit}
+input:focus-visible,button:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.nav{position:fixed;inset:auto 0 0 0;background:var(--card);border-top:1px solid var(--line);padding:12px max(4vw,16px);display:flex;gap:10px;justify-content:center}
+.nav>div{max-width:680px;width:100%;display:flex;gap:10px}
+.btn{font:inherit;font-weight:700;border-radius:12px;padding:12px 20px;min-height:52px;border:2px solid var(--deep);background:var(--deep);color:#fff;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn[disabled]{opacity:.4;cursor:default}
+.grow{flex:1}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:18px 0}
+.stats div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.stats b{display:block;font-size:clamp(24px,5vw,34px);line-height:1.1}
+.stats span{font-size:14px;color:var(--mute)}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
+.row .btn{flex:1 1 200px}
+textarea{width:100%;height:160px;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--line);border-radius:10px;background:var(--card);color:inherit;padding:10px}
+.note{font-size:14px;color:var(--mute)}
+.tips li{margin:6px 0}
+.err{color:#c0392b;font-weight:700;min-height:1.5em;margin-top:10px}
+.cbox{max-height:52vh;overflow:auto;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:4px 18px 14px;margin:0 0 8px}
+.cbox h3{font-size:17px;margin:16px 0 4px}.cbox p{margin:0}
+mark{background:#ffe58a;color:#3a2c00;border-radius:4px;padding:0 3px}
+.lnk{font:inherit;background:none;border:0;padding:6px 0;color:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:44px}
+.opt[disabled]{opacity:.45;cursor:default}
+.cert{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px 18px 14px;margin:0 0 10px}
+.cert dt{font-size:14px;color:var(--mute);margin-top:12px}.cert dd{margin:2px 0 0}.cert ul{margin:4px 0;padding-left:0;list-style:none}
+.code{font-size:26px;letter-spacing:.08em;font-variant-numeric:tabular-nums}
+.pc{display:none}
+@media print{body>*:not(.pc){display:none!important}.pc{display:block;color:#000;font:12pt/1.45 Georgia,serif}.pc h1{font-size:18pt}.pc mark{background:#fff1a8}}
+.modal{position:fixed;inset:0;background:#0009;display:grid;place-items:center;padding:16px;z-index:9}.modal>div{background:var(--card);color:var(--ink);border-radius:16px;padding:22px;max-width:440px;width:100%;box-shadow:0 10px 40px #0006}.modal h2{margin:0 0 6px}
+.adm{font:inherit;background:#ffffff1a;color:#fff;border:1px solid #ffffff55;border-radius:10px;min-height:44px;min-width:44px;display:grid;place-items:center;cursor:pointer}
+.adm-bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 10px}
+.adm-list{display:grid;gap:10px;margin:14px 0}
+.adm-it{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px 14px}
+.adm-it .ah{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.adm-it .id{font-weight:700;letter-spacing:.04em;font-variant-numeric:tabular-nums}
+.adm-it .meta{font-size:14px;color:var(--mute);flex:1 1 200px}
+.tag{font-size:13px;font-weight:700;border-radius:999px;padding:2px 10px;background:var(--sel);color:var(--ink);border:1px solid var(--line)}
+.tag.completa{background:var(--deep);color:#fff;border-color:var(--deep)}
+.adm-it .btn{min-height:44px;padding:8px 14px}
+.adm-it .btn.del{background:transparent;color:#c0392b;border-color:#c0392b}
+.adm-it dl{display:grid;grid-template-columns:max-content 1fr;gap:2px 14px;font-size:14px;margin:10px 0 0}
+.adm-it dt{color:var(--mute)}.adm-it dd{margin:0;overflow-wrap:anywhere}
+.modal input[type=password]{font:inherit;font-size:22px;letter-spacing:.3em;width:100%;padding:12px 16px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:inherit;margin:4px 0}
+.modal select{font:inherit;width:100%;padding:12px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:inherit;min-height:48px}
+.tabs{display:flex;gap:4px;border-bottom:2px solid var(--line);margin:8px 0 18px}
+.tabs button{font:inherit;font-weight:700;background:none;border:0;border-bottom:3px solid transparent;margin-bottom:-2px;padding:10px 16px;min-height:48px;color:var(--mute);cursor:pointer;display:flex;gap:8px;align-items:center}
+.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--deep)}
+:root .tabs button[aria-selected=true]{border-color:light-dark(var(--deep),var(--acc))}
+.sync{margin:14px 0;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-size:15px;display:flex;flex-wrap:wrap;align-items:center;gap:6px}.sync .btn{margin-left:auto}.btn.sm{padding:6px 12px;font-size:14px;min-height:0}.dot{display:inline-block;width:10px;height:10px;border-radius:50%}.dot.ok{background:var(--acc)}.dot.warn{background:#e0a100}
+.live{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 0 #39d0a680;animation:pulse 2s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 8px #39d0a600}100%{box-shadow:0 0 0 0 #39d0a600}}
+.fsel{font:inherit;padding:8px 12px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:inherit;min-height:44px}
+.stats.k4{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:0 0 12px}
+.card h3{font-size:16px;margin:0 0 12px;line-height:1.3}
+.hb{display:grid;gap:8px}
+.hr{display:grid;grid-template-columns:minmax(0,38%) 1fr auto;gap:10px;align-items:center;font-size:14px;border-radius:8px;padding:2px 4px}
+.hr:hover{background:var(--sel)}
+.hl{overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.ht{height:14px;background:light-dark(#eef3f2,#1a2b29);border-radius:0 4px 4px 0}
+.ht i{display:block;height:100%;background:light-dark(var(--deep),var(--acc));border-radius:0 4px 4px 0;transition:width .5s}
+.hv{min-width:62px;text-align:end;font-variant-numeric:tabular-nums}.hv small{color:var(--mute)}
+.cols{display:flex;gap:6px;align-items:flex-end;height:170px;padding-top:6px}
+.col{flex:1 1 0;display:flex;flex-direction:column;align-items:center;gap:2px;height:100%;font-size:12px;color:var(--mute)}
+.col .cb{flex:1;width:100%;max-width:38px;display:flex;flex-direction:column-reverse;gap:2px}
+.col .cb i{display:block;background:light-dark(var(--deep),var(--acc));border-radius:4px 4px 0 0;transition:height .5s}
+.col .cb i.f,.lg i.f{background:light-dark(#9db3b0,#4d6b67)}
+.col small{color:var(--ink);font-weight:700}
+.lg{display:flex;gap:16px;font-size:13px;color:var(--mute);margin-top:8px}.lg i{display:inline-block;width:12px;height:12px;border-radius:3px;background:light-dark(var(--deep),var(--acc));margin-right:6px;vertical-align:-1px}
+.hero2{display:flex;gap:24px;flex-wrap:wrap;justify-content:space-around;text-align:center}.hero2 p{margin:8px 0 0;font-size:14px}.hero2 small{color:var(--mute)}
+.ring{--p:0;width:128px;height:128px;border-radius:50%;margin:auto;display:grid;place-items:center;background:conic-gradient(light-dark(var(--deep),var(--acc)) calc(var(--p)*1%),light-dark(#e4ecea,#1f3330) 0)}
+.ring b{width:96px;height:96px;border-radius:50%;background:var(--card);display:grid;place-items:center;font-size:28px}
+@media(max-width:520px){.hr{grid-template-columns:1fr auto}.hl{grid-column:1/-1;-webkit-line-clamp:3}}
+@media(prefers-reduced-motion:reduce){.live{animation:none}.ht i,.col .cb i{transition:none}}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+</head>
+<body>
+<header><img src="logo.svg" alt="MIRA" class="logo" width="98" height="35"><b id="hd">Encuesta</b>
+<select id="lang" aria-label="Idioma / Language"><option value="es">Español</option><option value="en">English</option><option value="pt">Português</option></select>
+<button class="adm" id="adm" type="button" aria-label="Administrador" title="Administrador"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M7 11V8a5 5 0 0 1 10 0v3M5 11h14v10H5z"/></svg></button>
+</header>
+<div class="bar"><i id="pb"></i></div>
+<main id="m"></main>
+<div class="pc" id="pc"></div>
+<nav class="nav" id="nav" hidden><div><button class="btn ghost" id="bk"></button><span class="grow"></span><button class="btn" id="nx"></button></div></nav>
+<script>
+{
+const KEY='encuesta_v2_respuestas',CFG='encuesta_v2_config';
+const SITES={temuco:{c:'CL',l:'es',n:'Temuco (CL)'},santiago:{c:'CL',l:'es',n:'Santiago (CL)'},england:{c:'UK',l:'en',n:'England (UK)'},brasil:{c:'BR',l:'pt',n:'Brasil (BR)'}};
+const UI={
+es:{title:'Uso de medicamentos e información de salud',setup:'Configuración del dispositivo',site:'Sitio del estudio',enc:'Código del encuestador',save:'Guardar y continuar',newS:'Nueva encuesta',refuse:'Registrar rechazo',refused:'Rechazo registrado',done:'Completas',ref:'Rechazos',rate:'Tasa de respuesta',exp:'Exportar datos',dl:'Descargar CSV',copy:'Copiar CSV',book:'Copiar libro de códigos',copied:'Copiado',clear:'Borrar todos los datos',sure:'Toca de nuevo para confirmar',change:'Cambiar sitio',next:'Siguiente',back:'Atrás',finish:'Terminar',req:'Elige una respuesta para seguir.',age:'Ingresa una edad entre 18 y 99.',thanks:'¡Gracias por participar!',home:'Volver al inicio',place:'Escribe tu comuna o ciudad',other:'¿Cuál?',noconsent:'Gracias de todos modos. No se guardó ninguna respuesta.',delQ:'¿Está seguro de borrar todos los datos?',delH:'Se eliminarán todas las encuestas guardadas en este dispositivo. Exporte el CSV antes. Esta acción no se puede deshacer.',yesD:'Sí, borrar todo',mq:'Copias por correo pendientes',mqH:'Lista aparte de las respuestas. Envíe las copias y luego bórrela.',mqC:'Copiar lista de correos',mqD:'Marcar como enviadas y borrar',mqQ:'¿Ya envió todas las copias?',mqQH:'Se borrarán los correos de este dispositivo. Esta acción no se puede deshacer.',rfQ:'¿Está seguro de registrar un rechazo?',rfH:'Se guardará como una persona que no quiso participar.',yesR:'Sí, registrar rechazo',cancel:'Cancelar',dup:'Gracias. Como ya respondió antes, no necesita responder de nuevo.',tipsT:'Recomendaciones para usar medicamentos de forma segura',tips:['Consulta al químico farmacéutico antes de usar un medicamento nuevo.','No uses antibióticos sin receta: no sirven para resfríos ni gripe y aumentan la resistencia.','Respeta la dosis y el tiempo indicados; el paracetamol en exceso daña el hígado.','No reutilices recetas antiguas ni compartas tus medicamentos.','Desconfía de recomendaciones en redes sociales sin respaldo profesional.'],local:'Las respuestas se guardan en este dispositivo. Exporta el CSV al final de cada jornada.',dlfail:'La descarga fue bloqueada aquí; usa "Copiar CSV".',secs:{A:'Datos generales',B:'Uso de medicamentos',C:'La última vez que se automedicó',D:'Información y publicidad'}},
+en:{title:'Medicine use and health information',setup:'Device setup',site:'Study site',enc:'Interviewer code',save:'Save and continue',newS:'New survey',refuse:'Record refusal',refused:'Refusal recorded',done:'Completed',ref:'Refusals',rate:'Response rate',exp:'Export data',dl:'Download CSV',copy:'Copy CSV',book:'Copy codebook',copied:'Copied',clear:'Delete all data',sure:'Tap again to confirm',change:'Change site',next:'Next',back:'Back',finish:'Finish',req:'Choose an answer to continue.',age:'Enter an age between 18 and 99.',thanks:'Thank you for taking part!',home:'Back to start',place:'Type your town or city',other:'Which one?',noconsent:'Thank you anyway. No answers were saved.',delQ:'Are you sure you want to delete all data?',delH:'All surveys saved on this device will be deleted. Export the CSV first. This cannot be undone.',yesD:'Yes, delete everything',mq:'Copies pending by email',mqH:'Kept apart from the answers. Send the copies, then delete the list.',mqC:'Copy email list',mqD:'Mark as sent and delete',mqQ:'Have you sent all the copies?',mqQH:'The email addresses will be deleted from this device. This cannot be undone.',rfQ:'Are you sure you want to record a refusal?',rfH:'It will be saved as a person who did not want to take part.',yesR:'Yes, record refusal',cancel:'Cancel',dup:'Thank you. As you have already answered, you do not need to answer again.',tipsT:'Tips for using medicines safely',tips:['Ask the pharmacist before using a new medicine.','Do not use antibiotics without a prescription: they do not treat colds or flu and they increase resistance.','Keep to the dose and duration stated; too much paracetamol damages the liver.','Do not reuse old prescriptions or share your medicines.','Be wary of advice on social media without professional backing.'],local:'Answers are stored on this device. Export the CSV at the end of each day.',dlfail:'Download was blocked here; use "Copy CSV".',secs:{A:'About you',B:'Medicine use',C:'The last time you self-medicated',D:'Information and advertising'}},
+pt:{title:'Uso de medicamentos e informação de saúde',setup:'Configuração do dispositivo',site:'Local do estudo',enc:'Código do entrevistador',save:'Salvar e continuar',newS:'Nova pesquisa',refuse:'Registrar recusa',refused:'Recusa registrada',done:'Completas',ref:'Recusas',rate:'Taxa de resposta',exp:'Exportar dados',dl:'Baixar CSV',copy:'Copiar CSV',book:'Copiar livro de códigos',copied:'Copiado',clear:'Apagar todos os dados',sure:'Toque de novo para confirmar',change:'Mudar local',next:'Próxima',back:'Voltar',finish:'Concluir',req:'Escolha uma resposta para continuar.',age:'Digite uma idade entre 18 e 99.',thanks:'Obrigado por participar!',home:'Voltar ao início',place:'Digite seu município ou cidade',other:'Qual?',noconsent:'Obrigado mesmo assim. Nenhuma resposta foi salva.',delQ:'Tem certeza de que quer apagar todos os dados?',delH:'Todas as pesquisas salvas neste dispositivo serão apagadas. Exporte o CSV antes. Esta ação não pode ser desfeita.',yesD:'Sim, apagar tudo',mq:'Vias pendentes por e-mail',mqH:'Lista separada das respostas. Envie as vias e depois apague a lista.',mqC:'Copiar lista de e-mails',mqD:'Marcar como enviadas e apagar',mqQ:'Você já enviou todas as vias?',mqQH:'Os e-mails serão apagados deste dispositivo. Esta ação não pode ser desfeita.',rfQ:'Tem certeza de que quer registrar uma recusa?',rfH:'Será salva como uma pessoa que não quis participar.',yesR:'Sim, registrar recusa',cancel:'Cancelar',dup:'Obrigado. Como você já respondeu antes, não precisa responder de novo.',tipsT:'Recomendações para usar medicamentos com segurança',tips:['Consulte o farmacêutico antes de usar um medicamento novo.','Não use antibióticos sem receita: não tratam resfriado nem gripe e aumentam a resistência.','Respeite a dose e o tempo indicados; paracetamol em excesso prejudica o fígado.','Não reutilize receitas antigas nem compartilhe seus medicamentos.','Desconfie de recomendações em redes sociais sem respaldo profissional.'],local:'As respostas ficam salvas neste dispositivo. Exporte o CSV ao fim de cada dia.',dlfail:'O download foi bloqueado aqui; use "Copiar CSV".',secs:{A:'Sobre você',B:'Uso de medicamentos',C:'A última vez que se automedicou',D:'Informação e publicidade'}}};
+const yn=[[1,'Sí','Yes','Sim'],[0,'No','No','Não']];
+const ynr=[...yn,[9,'No recuerdo','I don’t remember','Não lembro']];
+const SELFDEF={es:'Automedicarse es usar un medicamento sin que un médico, dentista o matrona lo haya indicado en ese momento, incluido usar una receta antigua o algo del botiquín de la casa.',en:'Self-medicating means using a medicine that a doctor, dentist or midwife did not prescribe at that time, including using an old prescription or something from the home medicine cabinet.',pt:'Automedicar-se é usar um medicamento que um médico, dentista ou obstetriz não indicou naquele momento, incluindo usar uma receita antiga ou algo da farmácia de casa.'};
+const EDU={CL:[[0,'Sin estudios formales','No formal education','Sem estudos formais'],[1,'Educación básica','Primary education (básica)','Ensino básico'],[2,'Educación media (científico-humanista o técnico-profesional)','Secondary education (media)','Ensino médio'],[3,'Técnico de nivel superior (CFT o IP)','Higher technical (CFT or IP)','Técnico de nível superior (CFT ou IP)'],[4,'Universitaria o profesional (título)','University degree','Ensino superior (graduação)'],[5,'Postgrado (magíster o doctorado)','Postgraduate (master’s or doctorate)','Pós-graduação (mestrado ou doutorado)']],
+UK:[[0,'Sin calificaciones formales','No formal qualifications','Sem qualificações formais'],[1,'GCSE u O levels (o equivalente)','GCSEs or O levels (or equivalent)','GCSE ou O levels (ou equivalente)'],[2,'A levels, BTEC nivel 3 (o equivalente)','A levels, BTEC level 3 (or equivalent)','A levels, BTEC nível 3 (ou equivalente)'],[3,'HNC, HND o foundation degree','HNC, HND or foundation degree','HNC, HND ou foundation degree'],[4,'Título universitario (bachelor’s)','Bachelor’s degree','Graduação (bachelor’s)'],[5,'Postgrado (master’s, PhD, PGCE)','Postgraduate (master’s, PhD, PGCE)','Pós-graduação (master’s, PhD, PGCE)']],
+BR:[[0,'Sin escolaridad','No schooling','Sem instrução'],[1,'Enseñanza fundamental','Primary and lower secondary (fundamental)','Ensino fundamental'],[2,'Enseñanza media (incluye técnico integrado)','Upper secondary (médio)','Ensino médio (inclui técnico integrado)'],[3,'Curso técnico después de la enseñanza media','Technical course after secondary school','Curso técnico após o ensino médio'],[4,'Educación superior (graduação o tecnólogo)','Higher education (degree or tecnólogo)','Ensino superior (graduação ou tecnólogo)'],[5,'Posgrado (especialización, maestría, doctorado)','Postgraduate (specialisation, master’s, doctorate)','Pós-graduação (especialização, mestrado, doutorado)']]};
+const COVER={CL:[[1,'FONASA A o B','FONASA A or B','FONASA A ou B'],[2,'FONASA C o D','FONASA C or D','FONASA C ou D'],[3,'Isapre','Isapre','Isapre'],[4,'FF.AA. (Capredena, Dipreca)','Armed forces (Capredena, Dipreca)','Forças Armadas (Capredena, Dipreca)'],[5,'Ninguna','None','Nenhum'],[9,'No sé','Don’t know','Não sei']],
+UK:[[1,'Solo NHS','NHS only','Só NHS'],[2,'NHS y seguro médico privado propio','NHS and private medical insurance I pay for','NHS e seguro privado pago por mim'],[3,'NHS y seguro médico privado del empleador','NHS and private medical insurance through my employer','NHS e seguro privado pelo empregador'],[4,'Solo atención privada (pago directo)','Private care only (pay as you go)','Só atendimento particular'],[9,'No sé','Don’t know','Não sei']],
+BR:[[1,'Solo SUS','SUS only','Só SUS'],[2,'Plan de salud individual o familiar','Individual or family health plan','Plano de saúde individual ou familiar'],[3,'Plan de salud por el empleador','Health plan through my employer','Plano de saúde pela empresa'],[4,'Atención particular, pago directo','Private care, paying directly','Atendimento particular, pago diretamente'],[9,'No sé','Don’t know','Não sei']]};
+const SRC=[[1,'Una receta antigua mía','An old prescription of mine','Uma receita antiga minha'],[2,'Mi propia experiencia, sin receta','My own experience, without a prescription','Minha própria experiência, sem receita'],[3,'Familia o amigos','Family or friends','Família ou amigos'],[4,'Químico farmacéutico en la farmacia','Pharmacist at the pharmacy','Farmacêutico na farmácia'],[5,'Otro personal de la farmacia','Other pharmacy staff','Outro funcionário da farmácia'],[6,'Otro profesional de salud no médico','Another health professional (not a doctor)','Outro profissional de saúde (não médico)'],[7,'Buscador web (Google u otro)','Web search (Google or other)','Busca na internet (Google ou outro)'],[8,'Red social (TikTok, Instagram, YouTube…)','Social media (TikTok, Instagram, YouTube…)','Rede social (TikTok, Instagram, YouTube…)'],[9,'Televisión','Television','Televisão'],[10,'Radio','Radio','Rádio'],[11,'Inteligencia artificial (ChatGPT u otra)','Artificial intelligence (ChatGPT or other)','Inteligência artificial (ChatGPT ou outra)'],[12,'Sitio web médico confiable','Trusted medical website','Site médico confiável'],[13,'Otro','Other','Outro',1]];
+const Q=[
+{id:'pd',s:'',t:['¿Ya respondió esta encuesta antes, en tablet, celular o computador?','Have you already answered this survey before, on a tablet, phone or computer?','Você já respondeu esta pesquisa antes, em tablet, celular ou computador?'],k:'single',o:[[0,'No, es la primera vez','No, this is the first time','Não, é a primeira vez'],[1,'Sí, ya la respondí','Yes, I have already answered it','Sim, já respondi'],[9,'No estoy seguro','I am not sure','Não tenho certeza']]},
+{id:'p1',s:'A',t:['¿Qué edad tiene?','How old are you?','Qual é a sua idade?'],k:'num'},
+{id:'p2',s:'A',t:['Sexo','Sex','Sexo'],k:'single',o:[[1,'Mujer','Woman','Mulher'],[2,'Hombre','Man','Homem'],[3,'Otro','Other','Outro'],[9,'Prefiero no decir','Prefer not to say','Prefiro não dizer']]},
+{id:'p3',s:'A',t:['¿Dónde vive?','Where do you live?','Onde você mora?'],k:'single',place:1,o:[[1,'Zona urbana','Urban area','Zona urbana'],[2,'Zona rural','Rural area','Zona rural']]},
+{id:'p4',s:'A',t:['¿Cuál es el nivel de estudios más alto que completó?','What is the highest level of education or qualification you completed?','Qual é o maior nível de estudo que você concluiu?'],k:'single',o:c=>EDU[c]},
+{id:'p5',s:'A',t:['¿Trabaja o estudia en el área de la salud?','Do you work or study in healthcare?','Você trabalha ou estuda na área da saúde?'],k:'single',o:yn},
+{id:'p6',s:'A',t:['¿Qué cobertura de salud tiene?','What health coverage do you have?','Que cobertura de saúde você tem?'],k:'single',o:c=>COVER[c]},
+{id:'p7',s:'A',t:['¿Tiene alguna enfermedad crónica en tratamiento?','Do you have a long-term illness that is being treated?','Você tem alguma doença crônica em tratamento?'],k:'single',o:yn},
+{id:'p8',s:'A',t:['¿Cuándo fue su última consulta con un médico?','When did you last see a doctor?','Quando foi sua última consulta com um médico?'],k:'single',o:[[1,'Hace menos de 3 meses','Less than 3 months ago','Há menos de 3 meses'],[2,'Entre 3 y 12 meses','3 to 12 months ago','Entre 3 e 12 meses'],[3,'Hace más de 1 año','More than a year ago','Há mais de 1 ano'],[9,'No recuerdo','I don’t remember','Não lembro']]},
+{id:'p9',s:'B',t:['En los últimos 30 días, ¿usó algún medicamento sin indicación médica?','In the last 30 days, did you use any medicine without a doctor’s advice?','Nos últimos 30 dias, você usou algum medicamento sem indicação médica?'],k:'single',o:ynr},
+{id:'p10',s:'B',t:['¿Y en los últimos 12 meses?','And in the last 12 months?','E nos últimos 12 meses?'],k:'single',o:ynr,when:a=>a.p9!==1},
+{id:'p11',s:'B',t:['En los últimos 30 días, ¿le recomendó un medicamento a otra persona?','In the last 30 days, did you recommend a medicine to someone else?','Nos últimos 30 dias, você recomendou algum medicamento a outra pessoa?'],k:'single',o:yn},
+{id:'p12',s:'C',t:['¿Qué tipo de medicamento usó? Puede marcar varios.','What type of medicine did you use? You can choose more than one.','Que tipo de medicamento você usou? Pode marcar mais de um.'],k:'multi',when:sm,o:[[1,'Para el dolor o la inflamación (paracetamol, ibuprofeno, dipirona)','For pain or inflammation (paracetamol, ibuprofen)','Para dor ou inflamação (paracetamol, ibuprofeno, dipirona)'],[2,'Antigripal','Cold and flu remedy','Antigripal'],[3,'Antialérgico','Antihistamine / allergy','Antialérgico'],[4,'Antibiótico (amoxicilina, azitromicina…)','Antibiotic (amoxicillin, azithromycin…)','Antibiótico (amoxicilina, azitromicina…)'],[5,'Relajante muscular','Muscle relaxant','Relaxante muscular'],[6,'Para el estómago o la digestión','For the stomach or digestion','Para o estômago ou a digestão'],[7,'Para dormir o la ansiedad','For sleep or anxiety','Para dormir ou ansiedade'],[8,'Corticoide (prednisona, betametasona…)','Steroid (prednisolone…)','Corticoide (prednisona, betametasona…)'],[9,'Suplemento o vitamina','Supplement or vitamin','Suplemento ou vitamina'],[10,'Otro','Other','Outro',1]]},
+{id:'p13',s:'C',t:['¿Cuál fue el motivo principal?','What was the main reason?','Qual foi o motivo principal?'],k:'single',when:sm,o:[[1,'Dolor de cabeza','Headache','Dor de cabeça'],[2,'Otro dolor','Other pain','Outra dor'],[3,'Resfrío o gripe','Cold or flu','Resfriado ou gripe'],[4,'Fiebre','Fever','Febre'],[5,'Alergia','Allergy','Alergia'],[6,'Problema digestivo','Digestive problem','Problema digestivo'],[7,'Sueño o ansiedad','Sleep or anxiety','Sono ou ansiedade'],[8,'Rendimiento físico o mental','Physical or mental performance','Desempenho físico ou mental'],[9,'Otro','Other','Outro',1]]},
+{id:'p14',s:'C',t:['¿De dónde salió la idea de usar ese medicamento? Puede marcar varias.','Where did the idea of using that medicine come from? You can choose more than one.','De onde veio a ideia de usar esse medicamento? Pode marcar mais de uma.'],k:'multi',shuffle:1,when:sm,o:SRC},
+{id:'p15',s:'C',t:['De esas, ¿cuál fue la más importante?','Of those, which was the most important?','Dessas, qual foi a mais importante?'],k:'single',when:a=>sm(a)&&(a.p14||[]).length>1,o:(c,a)=>SRC.filter(x=>(a.p14||[]).includes(x[0]))},
+{id:'p16',s:'C',t:['¿Tuvo algún efecto no deseado?','Did you have any unwanted effect?','Você teve algum efeito indesejado?'],k:'multi',when:sm,o:[[0,'No','No','Não',0,1],[1,'Malestar estomacal','Stomach upset','Mal-estar no estômago'],[2,'Mareo o somnolencia','Dizziness or drowsiness','Tontura ou sonolência'],[3,'Diarrea','Diarrhoea','Diarreia'],[4,'Alergia o ronchas','Allergy or rash','Alergia ou manchas na pele'],[5,'Palpitaciones','Palpitations','Palpitações'],[6,'Otro','Other','Outro',1]]},
+{id:'p17',s:'D',t:['¿Con qué frecuencia busca información de salud en internet o redes sociales?','How often do you look for health information online or on social media?','Com que frequência você procura informação de saúde na internet ou em redes sociais?'],k:'single',o:[[0,'Nunca','Never','Nunca'],[1,'Menos de una vez al mes','Less than once a month','Menos de uma vez por mês'],[2,'Una o más veces al mes','Once a month or more','Uma ou mais vezes por mês'],[3,'Una o más veces a la semana','Once a week or more','Uma ou mais vezes por semana'],[4,'Todos los días','Every day','Todos os dias']]},
+{id:'p18',s:'D',t:['En los últimos 30 días, ¿vio u oyó publicidad o recomendaciones de medicamentos? ¿Dónde?','In the last 30 days, did you see or hear adverts or recommendations for medicines? Where?','Nos últimos 30 dias, você viu ou ouviu propaganda ou recomendações de medicamentos? Onde?'],k:'multi',shuffle:1,o:[[0,'No vi ni oí ninguna','I didn’t see or hear any','Não vi nem ouvi nenhuma',0,1],[1,'Televisión','Television','Televisão'],[2,'Radio','Radio','Rádio'],[3,'TikTok','TikTok','TikTok'],[4,'Instagram','Instagram','Instagram'],[5,'YouTube','YouTube','YouTube'],[6,'Facebook','Facebook','Facebook'],[7,'Un influencer o creador de contenido','An influencer or content creator','Um influenciador ou criador de conteúdo'],[8,'Dentro de la farmacia','Inside the pharmacy','Dentro da farmácia'],[9,'Otro','Other','Outro',1]]},
+{id:'p19',s:'D',t:['¿Quiere ver recomendaciones para usar medicamentos de forma segura?','Would you like to see tips for using medicines safely?','Quer ver recomendações para usar medicamentos com segurança?'],k:'single',o:yn}];
+const CV='1.0',CDATE='2026-12-08';
+/* Datos por país: completar cuando haya aprobación ética. Los textos entre corchetes se muestran resaltados. */
+const CINFO={
+CL:{inst:'[Institución patrocinante]',inv:'Carlos Neira Ibacache, químico farmacéutico',mail:'[correo del investigador]',com:'[Nombre del Comité Ético Científico acreditado]',comc:'[dirección, teléfono y correo del comité]',apr:'[N.º de acta y fecha de aprobación]',law:'la Ley 20.120 sobre investigación científica en el ser humano y la Ley 19.628 sobre protección de la vida privada',until:'[fecha de inicio del análisis]'},
+UK:{inst:'[Sponsoring institution]',inv:'Carlos Neira Ibacache, pharmacist',mail:'[researcher email]',com:'[Research Ethics Committee name]',comc:'[committee address, phone and email]',apr:'[REC reference and approval date]',law:'the UK GDPR and the Data Protection Act 2018',until:'[date analysis starts]'},
+BR:{inst:'[Instituição proponente]',inv:'Carlos Neira Ibacache, farmacêutico',mail:'[e-mail do pesquisador]',com:'[Nome do Comitê de Ética em Pesquisa (CEP)]',comc:'[endereço, telefone, e-mail e horário do CEP]',apr:'[CAAE e número do parecer]',law:'as Resoluções CNS 466/2012 e 510/2016 e a Lei Geral de Proteção de Dados (Lei 13.709/2018)',until:'[data de início da análise]'}};
+const CT={
+es:{doc:'Consentimiento informado',ver:'Versión',title:'Uso de medicamentos e información de salud',intro:'Antes de empezar, lea esta información. Para continuar, desplácese hasta el final del texto.',scroll:'Desplácese hasta el final del texto para continuar.',read:'Leyó el texto completo.',
+sec:i=>[['¿De qué se trata?',`Le invitamos a participar en un estudio sobre cómo las personas usan medicamentos y dónde buscan información de salud. El estudio se hace en Chile, Inglaterra y Brasil. El investigador responsable es ${i.inv} (${i.inst}).`],
+['¿Qué tendría que hacer?','Responder unas 20 preguntas de alternativas en esta pantalla. Toma entre 4 y 5 minutos. No hay respuestas correctas ni incorrectas.'],
+['¿Tiene riesgos?','El riesgo es mínimo. Algunas preguntas tratan sobre medicamentos que usted usó. Si alguna le incomoda, puede dejar la encuesta. Esta encuesta no entrega diagnósticos ni consejos médicos.'],
+['¿Qué beneficios tiene?','No recibirá pago ni un beneficio directo. Al final podrá ver recomendaciones para usar medicamentos de forma segura. Los resultados servirán para mejorar la información sobre medicamentos que recibe la población.'],
+['Participación voluntaria','Usted decide si participa. Puede negarse o dejar la encuesta en cualquier momento, sin dar razones y sin ninguna consecuencia. Su decisión no afecta la atención que recibe en farmacias ni en servicios de salud.'],
+['Anonimato y uso de los datos',`No pedimos su nombre, RUT, correo ni dirección. Su lugar de residencia se registra solo como comuna o ciudad. Las respuestas se guardan cifradas y solo las ve el equipo de investigación. Se conservarán 5 años y luego se eliminarán. Los resultados se publicarán solo como totales, sin que nadie pueda ser reconocido. Una base de datos anónima podrá compartirse con otros investigadores. El estudio cumple ${i.law}.`],
+['Retiro de sus respuestas',`Al aceptar, verá un código de participación. Si después quiere que eliminemos sus respuestas, escriba ese código a ${i.mail} antes del ${i.until}. Después de esa fecha, o sin el código, no será posible, porque los datos no tienen su nombre.`],
+['Aprobación ética y contacto',`Este estudio fue aprobado por ${i.com} (${i.apr}). Si tiene dudas sobre el estudio, escriba a ${i.mail}. Si tiene dudas sobre sus derechos como participante, contacte al comité: ${i.comc}.`],
+['Copia de este documento','Puede descargar o imprimir una copia antes o después de aceptar. Si responde con un encuestador, puede pedirle una copia impresa. Al terminar, si lo desea, puede escribir un correo electrónico para recibir esta copia con su código de participación. El correo es opcional, no se guarda junto a sus respuestas, el equipo de investigación no tiene acceso a él y se borra automáticamente al enviar la copia.']],
+chk:['Tengo 18 años o más.','Leí esta información y entendí de qué se trata el estudio.','Acepto participar de forma voluntaria y sé que puedo dejar la encuesta cuando quiera.'],
+yes:'Acepto participar',no:'No acepto',print:'Descargar o imprimir copia (PDF)',need:'Marque las tres casillas para aceptar.',
+mailL:'Correo para recibir una copia (opcional)',mailH:'Se guarda aparte de sus respuestas y se borra después de enviar la copia.',mailE:'Revise el correo o déjelo en blanco.',mT:'Recibir una copia por correo (opcional)',mH:'El correo se usa solo para enviar la copia y se borra en el mismo momento. No queda guardado y el equipo de investigación no lo ve.',mB:'Enviar copia',mOk:'Copia enviada. Su correo ya fue borrado.',mFail:'No se pudo enviar la copia. Su correo no se guardó. Puede descargarla aquí.',mOff:'Sin conexión no se puede enviar el correo. Su correo no se guardó. Puede descargar la copia aquí.',dlC:'Descargar copia del consentimiento (PDF)',certT:'Confirme su consentimiento',certH:'Revise este resumen. Al confirmar, se registra su consentimiento y empieza la encuesta.',study:'Estudio',when:'Fecha y hora',lang:'Idioma',code:'Su código de participación',codeH:'Anótelo o tome una foto si después quiere retirar sus respuestas.',decl:'Usted declaró',confirm:'Confirmar y empezar',reread:'Volver a leer',signed:'Consentimiento registrado',pdfNote:'Para guardar en PDF, elija «Guardar como PDF» en la ventana de impresión.'},
+en:{doc:'Participant information and consent',ver:'Version',title:'Medicine use and health information',intro:'Please read this information before you start. To continue, scroll to the end of the text.',scroll:'Scroll to the end of the text to continue.',read:'You have read the full text.',
+sec:i=>[['What is this study about?',`We are inviting you to take part in a study about how people use medicines and where they look for health information. The study is taking place in Chile, England and Brazil. The lead researcher is ${i.inv} (${i.inst}).`],
+['What would I have to do?','Answer about 20 multiple-choice questions on this screen. It takes 4 to 5 minutes. There are no right or wrong answers.'],
+['Are there any risks?','The risk is minimal. Some questions ask about medicines you have used. If any question makes you uncomfortable, you can stop. This survey does not give diagnoses or medical advice.'],
+['Are there any benefits?','You will not be paid and there is no direct benefit. At the end you can see tips for using medicines safely. The results will help improve the information about medicines that people receive.'],
+['Taking part is voluntary','It is up to you whether you take part. You can say no or stop at any time, without giving a reason and without any consequence. Your decision will not affect the care you receive from pharmacies or health services.'],
+['Anonymity and use of your data',`We do not ask for your name, NHS number, email or address. Where you live is recorded only as a town or city. Answers are stored encrypted and only the research team can see them. They will be kept for 5 years and then deleted. Results will be published only as totals, so nobody can be identified. An anonymous dataset may be shared with other researchers. The study complies with ${i.law}.`],
+['Withdrawing your answers',`When you agree, you will see a participation code. If you later want us to delete your answers, email that code to ${i.mail} before ${i.until}. After that date, or without the code, it will not be possible, because the data do not include your name.`],
+['Ethics approval and contact',`This study was approved by ${i.com} (${i.apr}). For questions about the study, email ${i.mail}. For questions about your rights as a participant, contact the committee: ${i.comc}.`],
+['Copy of this document','You can download or print a copy before or after you agree. If you are answering with an interviewer, you can ask them for a printed copy. At the end, if you wish, you can enter an email address to receive this copy with your participation code. The email is optional, is not stored with your answers, the research team has no access to it, and it is deleted automatically when the copy is sent.']],
+chk:['I am 18 or older.','I have read this information and understand what the study is about.','I agree to take part voluntarily and I know I can stop at any time.'],
+yes:'I agree to take part',no:'I do not agree',print:'Download or print a copy (PDF)',need:'Tick all three boxes to agree.',
+mailL:'Email to receive a copy (optional)',mailH:'Stored separately from your answers and deleted after the copy is sent.',mailE:'Check the email address or leave it blank.',mT:'Receive a copy by email (optional)',mH:'Your email is used only to send the copy and is deleted at once. It is not stored and the research team never sees it.',mB:'Send copy',mOk:'Copy sent. Your email has been deleted.',mFail:'The copy could not be sent. Your email was not stored. You can download it here.',mOff:'Without a connection the email cannot be sent. Your email was not stored. You can download the copy here.',dlC:'Download consent copy (PDF)',certT:'Confirm your consent',certH:'Please check this summary. When you confirm, your consent is recorded and the survey starts.',study:'Study',when:'Date and time',lang:'Language',code:'Your participation code',codeH:'Write it down or take a photo if you may want to withdraw your answers later.',decl:'You stated',confirm:'Confirm and start',reread:'Read again',signed:'Consent recorded',pdfNote:'To save as PDF, choose “Save as PDF” in the print window.'},
+pt:{doc:'Termo de Consentimento Livre e Esclarecido (TCLE)',ver:'Versão',title:'Uso de medicamentos e informação de saúde',intro:'Antes de começar, leia estas informações. Para continuar, role até o fim do texto.',scroll:'Role até o fim do texto para continuar.',read:'Você leu o texto completo.',
+sec:i=>[['Do que se trata?',`Convidamos você a participar de uma pesquisa sobre como as pessoas usam medicamentos e onde procuram informação de saúde. A pesquisa é feita no Chile, na Inglaterra e no Brasil. O pesquisador responsável é ${i.inv} (${i.inst}).`],
+['O que eu teria que fazer?','Responder cerca de 20 perguntas de múltipla escolha nesta tela. Leva de 4 a 5 minutos. Não há respostas certas ou erradas.'],
+['Há riscos?','O risco é mínimo. Algumas perguntas tratam de medicamentos que você usou. Se alguma causar desconforto, você pode parar. Esta pesquisa não dá diagnósticos nem conselhos médicos.'],
+['Quais são os benefícios?','Você não receberá pagamento nem benefício direto. No final, poderá ver recomendações para usar medicamentos com segurança. Os resultados vão ajudar a melhorar a informação sobre medicamentos que a população recebe.'],
+['Participação voluntária','Você decide se participa. Pode recusar ou parar a qualquer momento, sem dar motivos e sem nenhuma consequência. Sua decisão não afeta o atendimento que você recebe em farmácias ou serviços de saúde.'],
+['Anonimato e uso dos dados',`Não pedimos seu nome, CPF, e-mail nem endereço. O lugar onde você mora é registrado só como município ou cidade. As respostas são guardadas de forma criptografada e só a equipe de pesquisa tem acesso. Serão mantidas por 5 anos e depois apagadas. Os resultados serão publicados só como totais, sem que ninguém possa ser identificado. Uma base de dados anônima poderá ser compartilhada com outros pesquisadores. A pesquisa segue ${i.law}.`],
+['Retirada das suas respostas',`Ao aceitar, você verá um código de participação. Se depois quiser que apaguemos suas respostas, envie esse código para ${i.mail} antes de ${i.until}. Depois dessa data, ou sem o código, não será possível, porque os dados não têm seu nome.`],
+['Aprovação ética e contato',`Esta pesquisa foi aprovada pelo ${i.com} (${i.apr}). O CEP é um colegiado que defende os interesses dos participantes de pesquisa. Para dúvidas sobre a pesquisa, escreva para ${i.mail}. Para dúvidas sobre seus direitos como participante, procure o CEP: ${i.comc}.`],
+['Cópia deste documento','Você pode baixar ou imprimir uma via deste termo antes ou depois de aceitar. Se estiver respondendo com um entrevistador, pode pedir uma via impressa. No final, se quiser, pode escrever um e-mail para receber esta via com seu código de participação. O e-mail é opcional, não fica guardado com suas respostas, a equipe de pesquisa não tem acesso a ele e é apagado automaticamente quando a via é enviada.']],
+chk:['Tenho 18 anos ou mais.','Li estas informações e entendi do que se trata a pesquisa.','Aceito participar de forma voluntária e sei que posso parar quando quiser.'],
+yes:'Aceito participar',no:'Não aceito',print:'Baixar ou imprimir uma via (PDF)',need:'Marque as três caixas para aceitar.',
+mailL:'E-mail para receber uma via (opcional)',mailH:'Fica guardado separado das suas respostas e é apagado depois do envio.',mailE:'Confira o e-mail ou deixe em branco.',mT:'Receber uma via por e-mail (opcional)',mH:'Seu e-mail é usado só para enviar a via e é apagado na hora. Não fica guardado e a equipe de pesquisa não tem acesso a ele.',mB:'Enviar via',mOk:'Via enviada. Seu e-mail já foi apagado.',mFail:'Não foi possível enviar a via. Seu e-mail não foi guardado. Você pode baixá-la aqui.',mOff:'Sem conexão não é possível enviar o e-mail. Seu e-mail não foi guardado. Você pode baixar a via aqui.',dlC:'Baixar via do consentimento (PDF)',certT:'Confirme seu consentimento',certH:'Confira este resumo. Ao confirmar, seu consentimento é registrado e a pesquisa começa.',study:'Pesquisa',when:'Data e hora',lang:'Idioma',code:'Seu código de participação',codeH:'Anote ou tire uma foto caso queira retirar suas respostas depois.',decl:'Você declarou',confirm:'Confirmar e começar',reread:'Ler de novo',signed:'Consentimento registrado',pdfNote:'Para salvar em PDF, escolha “Salvar como PDF” na janela de impressão.'}};
+const ct=()=>CT[lang];
+const hi=s=>esc(s).replace(/\[[^\]]+\]/g,x=>`<mark>${x}</mark>`);
+function consentHTML(){const c=ct();return c.sec(CINFO[cfg.c]).map(([h,p])=>`<h3>${esc(h)}</h3><p>${hi(p)}</p>`).join('')}
+function consentText(){const c=ct();return c.doc+' '+CV+' '+CDATE+'\n'+c.sec(CINFO[cfg.c]).map(([h,p])=>h+'\n'+p).join('\n')+'\n'+c.chk.join('\n')}
+async function sha(t){try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){let h=0;for(const ch of t)h=(h*31+ch.charCodeAt(0))|0;return'h'+(h>>>0).toString(16)}}
+function stamp(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}
+function printCopy(withRec,noPrint){const c=ct(),p=document.getElementById('pc');
+p.innerHTML=`<h1>${esc(c.doc)}</h1><p><b>${esc(c.title)}</b> · ${c.ver} ${CV} (${CDATE}) · ${esc(SITES[cfg.site].n)}</p>${consentHTML()}<h3>${esc(c.decl)}</h3><ul>${c.chk.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${withRec&&st.cons?.ts?`<p><b>${esc(st.cons.ok?c.signed:c.when)}:</b> ${esc(st.cons.ts)} · ${esc(c.code)}: <b>${esc(st.pid)}</b> · SHA-256: <small>${esc(st.cons.hash||'')}</small></p>`:''}`;
+if(!noPrint)try{window.print()}catch(e){}}
+printCopy.build=w=>printCopy(w,1);
+function consent(){nav.hidden=true;pb.style.width='0';const c=ct(),s=st.cons||(st.cons={ck:[0,0,0],sc:0});
+if(s.step==='cert')return cert();
+m.innerHTML=`<p class="sec">${esc(c.doc)} · ${c.ver} ${CV}</p><h1>${esc(c.title)}</h1><p class="hint">${esc(c.intro)}</p>
+<div class="cbox" id="cx" tabindex="0" role="region" aria-label="${esc(c.doc)}">${consentHTML()}</div>
+<p class="note" id="sn">${s.sc?'✓ '+esc(c.read):esc(c.scroll)}</p>
+<div class="opts" id="ck">${c.chk.map((x,i)=>`<button class="opt m" data-c="${i}" aria-pressed="${!!s.ck[i]}" ${s.sc?'':'disabled'}><span class="k"></span>${esc(x)}</button>`).join('')}</div>
+<div class="err" id="er"></div>
+<div class="row"><button class="btn ghost" id="cn">${esc(c.no)}</button><button class="btn" id="cy" ${s.sc&&s.ck.every(Boolean)?'':'disabled'}>${esc(c.yes)}</button></div>
+<p><button class="lnk" id="pr">${esc(c.print)}</button></p><p class="note">${esc(c.pdfNote)}</p>`;
+const cx=$('#cx'),upd=()=>{$('#cy').disabled=!(s.sc&&s.ck.every(Boolean))};
+const chkScroll=()=>{if(!s.sc&&cx.scrollTop+cx.clientHeight>=cx.scrollHeight-24){s.sc=1;$('#sn').textContent='✓ '+c.read;m.querySelectorAll('[data-c]').forEach(b=>b.disabled=false);upd()}};
+cx.addEventListener('scroll',chkScroll);requestAnimationFrame(chkScroll);
+m.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{const i=+b.dataset.c;s.ck[i]=s.ck[i]?0:1;b.setAttribute('aria-pressed',!!s.ck[i]);$('#er').textContent='';upd()});
+$('#cy').onclick=()=>{if(!s.ck.every(Boolean)){$('#er').textContent=c.need;return}s.step='cert';s.ts=stamp(new Date());render();scrollTo(0,0)};
+$('#cn').onclick=()=>{save({estado:'no_consiente',consent_version:CV});st={end:'no'};render()};
+$('#pr').onclick=()=>printCopy(0)}
+function cert(){const c=ct(),s=st.cons;
+m.innerHTML=`<p class="sec">${esc(c.doc)} · ${c.ver} ${CV}</p><h1>${esc(c.certT)}</h1><p class="hint">${esc(c.certH)}</p>
+<dl class="cert"><dt>${esc(c.study)}</dt><dd>${esc(c.title)} · ${esc(SITES[cfg.site].n)}</dd><dt>${esc(c.when)}</dt><dd>${esc(s.ts)}</dd><dt>${esc(c.lang)}</dt><dd>${esc(sel.options[sel.selectedIndex].text)}</dd>
+<dt>${esc(c.decl)}</dt><dd><ul>${c.chk.map(x=>`<li>✓ ${esc(x)}</li>`).join('')}</ul></dd><dt>${esc(c.code)}</dt><dd><b class="code">${esc(st.pid)}</b><br><span class="note">${esc(c.codeH)}</span></dd></dl>
+<div class="err" id="er"></div>
+<div class="row"><button class="btn ghost" id="rr">${esc(c.reread)}</button><button class="btn" id="ok">${esc(c.confirm)}</button></div>
+<p><button class="lnk" id="pr">${esc(c.print)}</button></p>`;
+$('#rr').onclick=()=>{s.step='read';render()};
+$('#pr').onclick=()=>printCopy(1);
+$('#ok').onclick=async()=>{s.hash=await sha(consentText());s.lang=lang;s.ok=1;st.t0=Date.now();render();scrollTo(0,0)}}
+
+const PL={};function loadPlaces(){const c=cfg.c;let dl=document.getElementById('pll');if(!dl){dl=document.createElement('datalist');dl.id='pll';document.body.appendChild(dl)}if(dl.dataset.c===c)return;dl.dataset.c=c;dl.innerHTML='';
+const fill=a=>{if(dl.dataset.c===c)dl.innerHTML=a.map(x=>'<option value="'+esc(x)+'">').join('')};if(PL[c])return fill(PL[c]);
+fetch('places-'+c+'.json').then(r=>r.json()).then(a=>{PL[c]=a;fill(a)}).catch(()=>{dl.dataset.c=''})}
+function sm(a){return a.p9===1||a.p10===1}
+const LI={es:1,en:2,pt:3};
+let cfg=load(CFG,null),lang=cfg?.lang||'es',st=null,armed=0;
+const $=s=>document.querySelector(s),m=$('#m'),nav=$('#nav'),bk=$('#bk'),nx=$('#nx'),pb=$('#pb'),sel=$('#lang');
+const u=()=>UI[lang],L=a=>a[LI[lang]],T=a=>a[LI[lang]-1],esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+function load(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
+function store(k,v){try{localStorage.setItem(k,JSON.stringify(v));return 1}catch(e){return 0}}
+const rows=()=>load(KEY,[]);
+function opts(q,a){const o=typeof q.o==='function'?q.o(cfg.c,a):q.o;return o}
+function visible(a){return Q.filter(q=>!q.when||q.when(a))}
+sel.value=lang;sel.onchange=()=>{lang=sel.value;if(cfg){cfg.lang=lang;store(CFG,cfg)}document.documentElement.lang=lang;render()};
+function render(){$('#hd').textContent=u().title;if(!cfg)return setup();if(!st)return home();if(st.end)return end();if(!st.cons?.ok)return consent();ask()}
+function setup(){nav.hidden=true;pb.style.width='0';
+m.innerHTML=`<h1>${u().setup}</h1><h2>${u().site}</h2><div class="opts">${Object.entries(SITES).map(([k,s])=>`<button class="opt" data-s="${k}" aria-pressed="${cfg0.site===k}"><span class="k"></span>${s.n}</button>`).join('')}</div><h2>${u().enc}</h2><input type="text" id="enc" maxlength="12" value="${esc(cfg0.enc||'')}"><div class="err" id="er"></div><div class="row"><button class="btn" id="go">${u().save}</button></div>`;
+m.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{cfg0.site=b.dataset.s;lang=SITES[b.dataset.s].l;sel.value=lang;cfg0.enc=$('#enc').value;setup()});
+$('#go').onclick=()=>{const e=$('#enc').value.trim();if(!cfg0.site||!e){$('#er').textContent=u().req;return}cfg={site:cfg0.site,c:SITES[cfg0.site].c,enc:e,lang};store(CFG,cfg);render()}}
+let cfg0={};
+function home(){nav.hidden=true;pb.style.width='0';const r=rows().filter(x=>x.sitio===cfg.site),c=r.filter(x=>x.estado==='completa').length,f=r.filter(x=>x.estado==='rechazo'||x.estado==='no_consiente').length;
+m.innerHTML=`<p class="sec">${SITES[cfg.site].n} · ${esc(cfg.enc)}</p><h1>${u().title}</h1><div class="row"><button class="btn" id="ns">${u().newS}</button><button class="btn ghost" id="rf">${u().refuse}</button></div><p class="err" id="msg" style="color:var(--deep)"></p>
+<div class="stats"><div><b>${c}</b><span>${u().done}</span></div><div><b>${f}</b><span>${u().ref}</span></div><div><b>${c+f?Math.round(100*c/(c+f))+'%':'–'}</b><span>${u().rate}</span></div></div>
+<div class="sync" id="syn">${syncHTML()}</div><h2>${u().exp}</h2><p class="note">${u().local}</p><div class="row"><button class="btn ghost" id="dl">${u().dl}</button><button class="btn ghost" id="cp">${u().copy}</button><button class="btn ghost" id="cb">${u().book}</button></div><textarea id="ta" readonly hidden></textarea>
+
+<div class="row"><button class="btn ghost" id="cs">${u().change}</button><button class="btn ghost" id="del">${u().clear}</button></div>`;
+$('#ns').onclick=()=>{st={a:{},i:0,t0:Date.now(),ord:{},pid:newId()};render()};
+$('#rf').onclick=()=>confirmBox(u().rfQ,u().rfH,u().yesR,()=>{save({estado:'rechazo'});home();$('#msg').textContent=u().refused});
+$('#dl').onclick=()=>{const csv=toCSV();try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+csv],{type:'text/csv'}));a.download='encuesta_'+cfg.site+'_'+today()+'.csv';document.body.appendChild(a);a.click();a.remove()}catch(e){}showTA(csv,u().dlfail)};
+$('#cp').onclick=()=>copy(toCSV());syncBind();$('#cb').onclick=()=>copy(codebook());
+$('#cs').onclick=()=>{cfg0={site:cfg.site,enc:cfg.enc};cfg=null;render()};
+$('#del').onclick=()=>confirmBox(u().delQ,u().delH,u().yesD,()=>{const keep=rows().filter(x=>!x._s);store(KEY,keep);home();if(keep.length)$('#msg').textContent=keep.length+' registro(s) aún no enviados se conservaron hasta que se envíen.'})}
+function confirmBox(t,h,ok,fn){const d=document.createElement('div');d.className='modal';d.setAttribute('role','alertdialog');d.setAttribute('aria-modal','true');
+d.innerHTML=`<div><h2>${esc(t)}</h2><p class="hint">${esc(h)}</p><div class="row"><button class="btn ghost" id="mc">${esc(u().cancel)}</button><button class="btn" id="mo">${esc(ok)}</button></div></div>`;
+document.body.appendChild(d);const close=()=>{d.remove();document.removeEventListener('keydown',k)},k=e=>{if(e.key==='Escape')close()};document.addEventListener('keydown',k);
+d.onclick=e=>{if(e.target===d)close()};d.querySelector('#mc').onclick=close;d.querySelector('#mo').onclick=()=>{close();fn()};d.querySelector('#mc').focus()}
+function showTA(t,msg){const ta=$('#ta');ta.hidden=false;ta.value=t;if(msg)$('#msg').textContent=msg}
+function copy(t){navigator.clipboard?.writeText(t).then(()=>$('#msg').textContent=u().copied,()=>showTA(t)).catch(()=>showTA(t));if(!navigator.clipboard)showTA(t)}
+function today(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function shuffled(q,o){if(!q.shuffle)return o;if(!st.ord[q.id]){const fix=o.filter(x=>x[4]||x[5]),mov=o.filter(x=>!x[4]&&!x[5]);for(let i=mov.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[mov[i],mov[j]]=[mov[j],mov[i]]}st.ord[q.id]=[...fix.filter(x=>x[5]),...mov,...fix.filter(x=>!x[5])].map(x=>x[0])}return st.ord[q.id].map(v=>o.find(x=>x[0]===v)).filter(Boolean)}
+function ask(){const vs=visible(st.a),q=vs[st.i],a=st.a;nav.hidden=false;pb.style.width=(100*st.i/vs.length)+'%';
+const hint=q.h==='def'?SELFDEF[lang]:q.h?T(q.h):'';let body='';
+if(q.k==='num')body=`<input type="number" id="nv" inputmode="numeric" min="18" max="99" value="${a[q.id]??''}">`;
+else{const o=shuffled(q,opts(q,a)),cur=a[q.id];body=`<div class="opts">${o.map(x=>{const on=q.k==='multi'?(cur||[]).includes(x[0]):cur===x[0];return`<button class="opt ${q.k==='multi'?'m':''}" data-v="${x[0]}" aria-pressed="${on}"><span class="k"></span>${esc(L(x))}</button>`}).join('')}</div>`;
+if(o.some(x=>x[4]))body+=`<div id="ow" hidden><h2>${u().other}</h2><input type="text" id="ot" maxlength="60" value="${esc(a[q.id+'_otro']||'')}"></div>`;
+if(q.place)body=`<input type="text" id="pl" list="pll" autocomplete="off" maxlength="80" placeholder="${u().place}" value="${esc(a.p3_lugar||'')}" style="margin-bottom:14px">`+body}
+if(q.place)loadPlaces();m.innerHTML=`${q.s?`<p class="sec">${u().secs[q.s]}</p>`:''}<h1>${esc(T(q.t))}</h1>${hint?`<p class="hint">${esc(hint)}</p>`:''}${body}<div class="err" id="er"></div>`;
+const otherV=()=>opts(q,a).filter(x=>x[4]).map(x=>x[0]);
+const syncO=()=>{const w=$('#ow');if(!w)return;const c=a[q.id];w.hidden=!(q.k==='multi'?(c||[]).some(v=>otherV().includes(v)):otherV().includes(c))};syncO();
+m.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{const v=+b.dataset.v,o=opts(q,a),ex=o.find(x=>x[0]===v)?.[5];
+if(q.k==='multi'){let c=a[q.id]||[];if(c.includes(v))c=c.filter(x=>x!==v);else c=ex?[v]:[...c.filter(x=>!o.find(y=>y[0]===x)?.[5]),v];a[q.id]=c}else a[q.id]=v;
+m.querySelectorAll('[data-v]').forEach(x=>{const xv=+x.dataset.v;x.setAttribute('aria-pressed',q.k==='multi'?a[q.id].includes(xv):a[q.id]===xv)});syncO();$('#er').textContent=''});
+bk.textContent=u().back;nx.textContent=st.i===vs.length-1?u().finish:u().next;
+bk.onclick=()=>{if(st.i===0){st.cons.ok=0;st.cons.step='cert';return render()}st.i--;render()};
+nx.onclick=()=>{if(q.k==='num'){const n=+$('#nv').value;if(!(n>=18&&n<=99)){$('#er').textContent=u().age;return}a[q.id]=n}
+else{const c=a[q.id];if(c==null||(q.k==='multi'&&!c.length)){$('#er').textContent=u().req;return}}
+const ot=$('#ot');if(ot&&!$('#ow').hidden)a[q.id+'_otro']=ot.value.trim();else delete a[q.id+'_otro'];
+if(q.place)a.p3_lugar=$('#pl').value.trim();
+if(q.id==='p0'&&a.p0===0){save({estado:'no_consiente'});st={end:'no'};return render()}
+if(q.id==='pd'&&a.pd===1){save({estado:'duplicado',pd:1});st={end:'dup'};return render()}
+if(q.id==='p9'&&a.p9===1)a.p10=1;
+if(q.id==='p14'&&a.p14.length===1)a.p15=a.p14[0];
+const nv=visible(a);Q.forEach(x=>{if(!nv.includes(x)&&!(x.id==='p10'&&a.p9===1)&&!(x.id==='p15'&&(a.p14||[]).length===1)){delete a[x.id];delete a[x.id+'_otro']}});
+if(st.i>=nv.length-1){save({estado:'completa',...a});st={end:'ok',tips:a.p19===1,cons:st.cons,pid:st.pid};return render()}
+st.i++;render();scrollTo(0,0)}}
+function end(){nav.hidden=true;pb.style.width='100%';
+m.innerHTML=`<h1>${st.end==='no'?u().noconsent:st.end==='dup'?u().dup:u().thanks}</h1>${st.tips?`<h2>${u().tipsT}</h2><ol class="tips">${u().tips.map(t=>`<li>${t}</li>`).join('')}</ol>`:''}${st.cons?.ok?`<div class="cert"><p class="note" style="margin-top:12px">${esc(ct().code)}: <b class="code">${esc(st.pid)}</b></p>
+<h2><label for="em">${esc(ct().mT)}</label></h2><input type="email" id="em" autocomplete="off" inputmode="email" maxlength="120" placeholder="nombre@correo.com" style="font-size:18px;width:100%;padding:14px 16px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:inherit"><div class="row"><button class="btn" id="ms">${esc(ct().mB)}</button></div>
+<p class="note">${esc(ct().mH)}</p><p class="err" id="mr" aria-live="polite"></p>
+<div class="row"><button class="btn ghost" id="pr">${esc(ct().dlC)}</button></div></div>`:''}<div class="row"><button class="btn" id="hm">${u().home}</button></div>`;
+$('#hm').onclick=()=>{st=null;render()};const pr=$('#pr');if(pr)pr.onclick=()=>printCopy(1);const ms=$('#ms');if(ms)ms.onclick=sendCopy}
+/* Envío de la copia: MAIL_URL es un servicio de envío que no guarda registros. Vacío = no configurado. */
+const MAIL_URL='';
+async function sendCopy(){const c=ct(),e=$('#em'),r=$('#mr'),v=e.value.trim();
+if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)){r.textContent=c.mailE;return}
+const wipe=()=>{e.value='';e.disabled=true;$('#ms').disabled=true};
+if(!navigator.onLine){wipe();r.textContent=c.mOff;return}
+if(!MAIL_URL){wipe();r.textContent=c.mFail;return}
+$('#ms').disabled=true;let ok=false;
+try{const html=document.getElementById('pc').innerHTML||'';printCopy.build&&printCopy.build(1);
+const res=await fetch(MAIL_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({to:v,lang,subject:c.doc+' · '+c.title,html:document.getElementById('pc').innerHTML,code:st.pid})});ok=res.ok}catch(x){}
+wipe();r.style.color=ok?'var(--deep)':'';r.textContent=ok?c.mOk:c.mFail}
+function newId(){const A='ABCDEFGHJKMNPQRSTUVWXYZ23456789';let x='';const r=crypto.getRandomValues?crypto.getRandomValues(new Uint8Array(8)):Array.from({length:8},()=>Math.random()*256|0);r.forEach((v,i)=>{x+=A[v%A.length];if(i===3)x+='-'});return x}
+function save(extra){const d=new Date(),r=rows();const cs=st&&st.cons&&st.cons.ok?{consent_version:CV,consent_ts:st.cons.ts,consent_idioma:st.cons.lang,consent_hash:st.cons.hash}:{};const base={id:st&&st.pid||newId(),...cs,sitio:cfg.site,pais:cfg.c,idioma:lang,encuestador:cfg.enc,fecha:today(),hora:String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'),duracion_s:st&&st.t0?Math.round((Date.now()-st.t0)/1000):''};r.push({...base,...extra,uid:newUid(),_s:0});store(KEY,r);syncSoon()}
+function cols(){const c=['id','uid','sitio','pais','idioma','encuestador','fecha','hora','duracion_s','estado','consent_version','consent_ts','consent_idioma','consent_hash'];
+Q.forEach(q=>{if(q.k==='multi'){opts(q,{}).forEach(x=>c.push(q.id+'_'+x[0]))}else c.push(q.id);if(q.place)c.push('p3_lugar');const o=q.o&&typeof q.o!=='function'?q.o:[];if(o.some(x=>x[4]))c.push(q.id+'_otro')});
+return c}
+function toCSV(list){const c=cols(),q=v=>{v=v==null?'':String(v);return/[",\n;]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+return[c.join(','),...(list||rows()).map(r=>c.map(k=>{const mm=k.match(/^(p\d+)_(\d+)$/);if(mm&&Array.isArray(r[mm[1]]))return r[mm[1]].includes(+mm[2])?1:0;if(mm&&r.estado==='completa'&&Q.find(x=>x.id===mm[1])?.when?.(r)!==false)return 0;return q(r[k])}).join(','))].join('\n')}
+function codebook(){const out=['variable,codigo,etiqueta'];Q.forEach(q=>{if(q.k==='num'){out.push(`${q.id},18-99,"${T(q.t)}"`);return}const all=(q.id==='p6'||q.id==='p4')?Object.entries(q.id==='p6'?COVER:EDU).flatMap(([k,o])=>o.map(x=>[x[0],k+': '+L(x)])):opts(q,{p14:SRC.map(x=>x[0])}).map(x=>[x[0],L(x)]);
+if(q.k==='multi')all.forEach(([v,t])=>out.push(`${q.id}_${v},1=sí 0=no,"${t.replace(/"/g,'""')}"`));else all.forEach(([v,t])=>out.push(`${q.id},${v},"${String(t).replace(/"/g,'""')}"`))});return out.join('\n')}
+/* ===== Base de datos compartida (Firebase Firestore, API REST) =====
+   Cada respuesta se guarda primero en el dispositivo (funciona sin señal) y se envía
+   a la base de datos cuando hay conexión. Las tablets solo pueden CREAR registros;
+   leer o borrar exige iniciar sesión como administrador (reglas de seguridad en Firebase). */
+const FB={apiKey:'AIzaSyCt08h_RMR4Bz2dRyjNlc0J6d3EyBjLN4Q',projectId:'mira-encuesta-1ac7b'};
+const FS='https://firestore.googleapis.com/v1/projects/'+FB.projectId+'/databases/(default)/documents/';
+function newUid(){try{if(crypto.randomUUID)return crypto.randomUUID()}catch(e){}const b=crypto.getRandomValues?crypto.getRandomValues(new Uint8Array(16)):Array.from({length:16},()=>Math.random()*256|0);return[...b].map(x=>x.toString(16).padStart(2,'0')).join('').replace(/^(.{8})(.{4})(.{4})(.{4})/,'$1-$2-$3-$4-')}
+(function migrate(){const r=rows();let ch=0;r.forEach(x=>{if(!x.uid){x.uid=newUid();x._s=0;ch=1}});if(ch)store(KEY,r)})();
+const clean=r=>{const o={...r};delete o._s;return o};
+let syncing=0,syncT=null,syncErr='';const SYNCAT='encuesta_v2_ultima_sync';
+const pending=()=>rows().filter(x=>!x._s).length;
+function syncSoon(ms){clearTimeout(syncT);syncT=setTimeout(syncUp,ms||300)}
+async function syncUp(){if(syncing||!navigator.onLine&&navigator.onLine!==undefined){syncPaint();return}const todo=rows().filter(x=>!x._s);if(!todo.length){syncPaint();return}syncing=1;syncErr='';syncPaint();
+for(const r of todo){try{const body={fields:{d:{stringValue:JSON.stringify(clean(r))},sitio:{stringValue:String(r.sitio||'')},estado:{stringValue:String(r.estado||'')},fecha:{stringValue:String(r.fecha||'')},enviado:{timestampValue:new Date().toISOString()}}};
+const res=await fetch(FS+'respuestas?documentId='+encodeURIComponent(r.uid)+'&key='+FB.apiKey,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+if(res.ok||res.status===409){const cur=rows(),k=cur.find(x=>x.uid===r.uid);if(k){k._s=1;store(KEY,cur)}store(SYNCAT,stamp(new Date()))}
+else{syncErr='El servidor respondió '+res.status+'.';if(res.status>=500||res.status===429)break}}catch(e){syncErr='Sin conexión.';break}}
+syncing=0;syncPaint();if(pending()&&!syncErr)syncSoon(2000)}
+function syncHTML(){const n=pending(),at=load(SYNCAT,'');return n?`<span class="dot warn"></span> <b>${n}</b> registro(s) guardados en este dispositivo, pendientes de enviar${syncing?' · enviando…':syncErr?' · '+esc(syncErr)+' Se reintentará solo.':''} <button class="btn ghost sm" id="sy" ${syncing?'disabled':''}>Enviar ahora</button>`:`<span class="dot ok"></span> Todo enviado a la base de datos${at?' · último envío '+esc(at):''}`}
+function syncPaint(){const e=document.getElementById('syn');if(e){e.innerHTML=syncHTML();syncBind()}}
+function syncBind(){const b=document.getElementById('sy');if(b)b.onclick=()=>syncUp()}
+addEventListener('online',()=>syncSoon(500));setInterval(()=>{if(pending())syncUp()},60000);syncSoon(1500);
+/* Sesión de administrador (Firebase Authentication, correo y contraseña). Se guarda solo
+   mientras la pestaña esté abierta (sessionStorage), para no dejar la sesión abierta en una tablet. */
+const AUTHK='encuesta_v2_admin_sesion';let auth=(()=>{try{return JSON.parse(sessionStorage.getItem(AUTHK)||'null')}catch(e){return null}})();
+let remote=null,remoteAt='',remoteErr='',remoteBusy=0;
+function authSave(a){auth=a;try{a?sessionStorage.setItem(AUTHK,JSON.stringify(a)):sessionStorage.removeItem(AUTHK)}catch(e){}}
+async function authLogin(email,pw){const r=await fetch('https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key='+FB.apiKey,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,password:pw,returnSecureToken:true})});const j=await r.json();if(!r.ok)throw new Error(j?.error?.message||'ERROR');authSave({email:j.email,tok:j.idToken,ref:j.refreshToken,exp:Date.now()+(+j.expiresIn-60)*1000})}
+async function authTok(){if(!auth)throw new Error('NOAUTH');if(Date.now()<auth.exp)return auth.tok;const r=await fetch('https://securetoken.googleapis.com/v1/token?key='+FB.apiKey,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(auth.ref)});const j=await r.json();if(!r.ok){authSave(null);throw new Error('NOAUTH')}authSave({...auth,tok:j.id_token,ref:j.refresh_token,exp:Date.now()+(+j.expires_in-60)*1000});return auth.tok}
+async function fsReq(path,opt){const t=await authTok();const r=await fetch(FS+path,{...(opt||{}),headers:{'Content-Type':'application/json',Authorization:'Bearer '+t}});if(r.status===401||r.status===403){throw new Error(r.status===403?'Sin permiso para leer: revise las reglas de Firebase (UID del administrador).':'NOAUTH')}if(!r.ok)throw new Error('El servidor respondió '+r.status);return r.status===204?null:r.json()}
+async function pullRemote(){if(!auth||remoteBusy)return;remoteBusy=1;try{let out=[],tk='';do{const j=await fsReq('respuestas?pageSize=300'+(tk?'&pageToken='+encodeURIComponent(tk):''));(j.documents||[]).forEach(d=>{try{const o=JSON.parse(d.fields.d.stringValue);o.uid=d.name.split('/').pop();o._s=1;out.push(o)}catch(e){}});tk=j.nextPageToken||''}while(tk);
+out.sort((a,b)=>((a.fecha||'')+(a.hora||'')).localeCompare((b.fecha||'')+(b.hora||'')));remote=out;remoteAt=stamp(new Date()).slice(11);remoteErr=''}catch(e){remoteErr=e.message==='NOAUTH'?'La sesión expiró. Inicie sesión de nuevo.':e.message==='Failed to fetch'?'Sin conexión: se muestran solo los datos de este dispositivo.':e.message}remoteBusy=0}
+/* Lo que ve el administrador: todo el estudio (si inició sesión) + lo de este dispositivo aún no enviado */
+function admRows(){if(!auth||!remote)return rows();const seen=new Set(remote.map(x=>x.uid));return[...remote,...rows().filter(x=>!seen.has(x.uid))]}
+function admScope(){return auth&&remote?'en todo el estudio (base de datos'+(remoteAt?', actualizado '+remoteAt:'')+')':'en este dispositivo'}
+function admLoginHTML(){if(auth)return`<div class="cert"><p class="note" style="margin:0">Conectado como <b>${esc(auth.email)}</b> · viendo ${admScope()}. ${remoteErr?'<span class="err">'+esc(remoteErr)+'</span>':''}</p><div class="row"><button class="btn ghost sm" id="arf">Actualizar ahora</button><button class="btn ghost sm" id="acsv">Descargar CSV del estudio completo</button><button class="btn ghost sm" id="alo">Cerrar sesión</button></div></div>`;
+return`<div class="cert"><h2 style="margin-top:12px">Ver todo el estudio</h2><p class="note">Ahora ve solo los registros de este dispositivo. Inicie sesión con la cuenta de administrador para ver y gestionar las respuestas de todas las tablets.</p><form id="alf" class="row" style="flex-wrap:wrap"><input type="email" id="ale" placeholder="Correo" autocomplete="username" style="font-size:17px;flex:1 1 220px"><input type="password" id="alp" placeholder="Contraseña" autocomplete="current-password" style="font-size:17px;flex:1 1 180px"><button class="btn">Iniciar sesión</button></form><p class="err" id="ale2"></p></div>`}
+function admLoginBind(){const f=$('#alf');if(f)f.onsubmit=async e=>{e.preventDefault();const er=$('#ale2');er.textContent='Conectando…';try{await authLogin($('#ale').value.trim(),$('#alp').value);await pullRemote();admin()}catch(x){er.textContent=/INVALID|PASSWORD|EMAIL/.test(x.message)?'Correo o contraseña incorrectos.':x.message==='Failed to fetch'?'Sin conexión a internet.':'No se pudo iniciar sesión ('+x.message+').'}};
+const rf=$('#arf');if(rf)rf.onclick=async()=>{rf.disabled=true;await syncUp();await pullRemote();admin()};
+const lo=$('#alo');if(lo)lo.onclick=()=>{authSave(null);remote=null;admin()};
+const cv=$('#acsv');if(cv)cv.onclick=()=>{const csv=toCSV(admRows());try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+csv],{type:'text/csv'}));a.download='encuesta_estudio_completo_'+today()+'.csv';document.body.appendChild(a);a.click();a.remove()}catch(e){}}}
+setInterval(async()=>{if(!admOn||!auth||document.querySelector('.modal'))return;const a=document.activeElement;if(a&&a.id==='aq')return;await pullRemote();if(!admOn||document.querySelector('.modal'))return;const y=scrollY;admTab==='res'?admRes():admin();scrollTo(0,y)},20000);
+/* ===== Panel de administrador =====
+   Acceso con código local. OJO: es solo una barrera práctica para que los participantes no
+   entren por error; el código está en este archivo y cualquiera que lo abra puede verlo. */
+const ADM_CODE='1408',DELLOG='encuesta_v2_eliminaciones',MOT=[['retiro','Retiro del participante (pidió borrar sus datos)'],['error','Respuesta falsa o ingresada por error'],['abandono','Encuesta abandonada / no continuó'],['prueba','Registro de prueba'],['otro','Otro motivo']];
+let admOn=0,admOpen=null,admQ='',admTab='reg',admF='all',admSig='';
+function admPrompt(){const d=document.createElement('div');d.className='modal';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');
+d.innerHTML=`<div><h2>Acceso de administrador</h2><p class="hint">Ingrese el código para ver y gestionar las respuestas guardadas en este dispositivo.</p><form id="af"><label for="ac" class="sec">Código</label><input type="password" id="ac" inputmode="numeric" autocomplete="off" maxlength="12"><div class="err" id="ae"></div><div class="row"><button type="button" class="btn ghost" id="mc">Cancelar</button><button class="btn" id="mo">Entrar</button></div></form></div>`;
+document.body.appendChild(d);const close=()=>{d.remove();document.removeEventListener('keydown',k)},k=e=>{if(e.key==='Escape')close()};document.addEventListener('keydown',k);
+d.onclick=e=>{if(e.target===d)close()};d.querySelector('#mc').onclick=close;const ac=d.querySelector('#ac');ac.focus();
+d.querySelector('#af').onsubmit=e=>{e.preventDefault();if(ac.value.trim()===ADM_CODE){close();admOn=1;admin();if(auth)pullRemote().then(()=>{if(admOn)admin()})}else{d.querySelector('#ae').textContent='Código incorrecto.';ac.value='';ac.focus()}}}
+function admLabel(k){const q=Q.find(x=>x.id===k);return q?k+' · '+String(T(q.t)).slice(0,60):k}
+function admVal(k,v){const q=Q.find(x=>x.id===k);if(!q||q.k==='num'||v==null||v==='')return String(v??'');try{const o=opts(q,{p14:SRC.map(x=>x[0])})||[];const f=x=>{const h=o.find(y=>y[0]===x);return h?x+' = '+L(h):String(x)};return Array.isArray(v)?v.map(f).join('; '):f(v)}catch(e){return Array.isArray(v)?v.join('; '):String(v)}}
+function admDelete(i,id){const r=admRows();if(!r[i]||r[i].id!==id)return admin();const it=r[i],d=document.createElement('div');d.className='modal';d.setAttribute('role','alertdialog');d.setAttribute('aria-modal','true');
+d.innerHTML=`<div><h2>¿Borrar el registro ${esc(id)}?</h2><p class="hint">${esc(it.fecha||'')} ${esc(it.hora||'')} · ${esc(it.estado||'')}. Se eliminarán todas sus respuestas${auth&&remote?' de la base de datos del estudio y de este dispositivo':' de este dispositivo'}. Esta acción no se puede deshacer.</p><label for="mt" class="sec">Motivo</label><select id="mt">${MOT.map(([v,t])=>`<option value="${v}">${esc(t)}</option>`).join('')}</select><div class="row"><button class="btn ghost" id="mc">Cancelar</button><button class="btn" id="mo" style="background:#c0392b;border-color:#c0392b">Sí, borrar</button></div></div>`;
+document.body.appendChild(d);const close=()=>{d.remove();document.removeEventListener('keydown',k)},k=e=>{if(e.key==='Escape')close()};document.addEventListener('keydown',k);
+d.onclick=e=>{if(e.target===d)close()};d.querySelector('#mc').onclick=close;d.querySelector('#mc').focus();
+d.querySelector('#mo').onclick=async()=>{const mot=d.querySelector('#mt').value;close();const n=new Date(),entry={id:it.id,sitio:it.sitio||'',estado:it.estado||'',fecha_registro:it.fecha||'',motivo:mot,borrado:stamp(n)};
+if(auth&&remote&&it._s&&it.uid){try{await fsReq('respuestas/'+encodeURIComponent(it.uid),{method:'DELETE'});await fsReq('eliminaciones',{method:'POST',body:JSON.stringify({fields:Object.fromEntries(Object.entries({...entry,uid:it.uid,por:auth.email}).map(([k,v])=>[k,{stringValue:String(v)}]))})});remote=remote.filter(x=>x.uid!==it.uid)}catch(x){admin();$('#amsg').textContent='No se pudo borrar en la base de datos: '+(x.message==='NOAUTH'?'la sesión expiró.':x.message);return}}
+else if(it._s&&!(auth&&remote)){admin();$('#amsg').textContent='Este registro ya se envió a la base de datos. Inicie sesión como administrador para borrarlo allí.';return}
+const cur=rows(),j=cur.findIndex(x=>it.uid?x.uid===it.uid:x.id===id&&x.fecha===it.fecha&&x.hora===it.hora);if(j>=0){cur.splice(j,1);store(KEY,cur)}
+const lg=load(DELLOG,[]);lg.push(entry);store(DELLOG,lg);admOpen=null;admin();$('#amsg').textContent='Registro '+it.id+' borrado.'}}
+function admin(){if(admTab==='res')return admRes();nav.hidden=true;pb.style.width='0';const all=admRows().map((r,i)=>({r,i})).reverse(),q=admQ.trim().toUpperCase(),list=q?all.filter(({r})=>[r.id,r.sitio,r.encuestador,r.estado,r.fecha].join(' ').toUpperCase().includes(q)):all,lg=load(DELLOG,[]),live=st&&!st.end&&st.pid;
+const skip=new Set(['consent_hash','_s','uid']);
+m.innerHTML=`<p class="sec">Administrador</p><h1>Panel de administrador</h1>${admTabs()}${admLoginHTML()}<p class="hint">${all.length} registro(s) ${admScope()}${q?`, ${list.length} coinciden con la búsqueda`:''}. Borre registros solo por retiro del participante, error o encuesta abandonada.</p>
+${live?`<div class="cert"><h2 style="margin-top:12px">Encuesta en curso</h2><p class="note">Hay una encuesta empezada y sin terminar (${esc(st.pid)}). Aún no se ha guardado nada; si la descarta, no quedará registro.</p><div class="row"><button class="btn ghost" id="adisc">Descartar encuesta en curso</button></div></div>`:''}
+<div class="adm-bar"><input type="text" id="aq" placeholder="Buscar por ID, fecha, estado…" value="${esc(admQ)}" style="font-size:17px;flex:1 1 260px"></div>
+<p class="err" id="amsg" style="color:var(--deep)"></p>
+<div class="adm-list">${list.length?list.map(({r,i})=>`<div class="adm-it"><div class="ah"><span class="id">${esc(r.id||'—')}</span><span class="tag ${esc(r.estado||'')}">${esc(r.estado||'?')}</span><span class="meta">${esc(r.fecha||'')} ${esc(r.hora||'')} · ${esc(r.sitio||'')} · enc. ${esc(r.encuestador||'')}${r.duracion_s!==''&&r.duracion_s!=null?' · '+esc(r.duracion_s)+' s':''}</span><button class="btn ghost" data-ver="${i}" aria-expanded="${admOpen===i}">${admOpen===i?'Ocultar':'Ver'}</button>${r._s?'':'<span class="tag" title="Guardado en este dispositivo, aún no enviado">sin enviar</span>'}<button class="btn del" data-del="${i}" data-id="${esc(r.id||'')}">Borrar</button></div>${admOpen===i?`<dl>${Object.entries(r).filter(([k])=>!skip.has(k)).map(([k,v])=>`<dt>${esc(admLabel(k))}</dt><dd>${esc(admVal(k,v))}</dd>`).join('')}</dl>`:''}</div>`).join(''):'<p class="note">No hay registros.</p>'}</div>
+<h2>Registro de eliminaciones</h2><p class="note">${lg.length} borrado(s). Solo guarda ID, estado, fecha y motivo (sin respuestas), para dejar constancia en el estudio.</p><div class="row"><button class="btn ghost" id="alog" ${lg.length?'':'disabled'}>Copiar registro (CSV)</button></div><textarea id="ta" readonly hidden></textarea><p class="err" id="msg" style="color:var(--deep)"></p>
+<div class="row"><button class="btn" id="aout">Salir del administrador</button></div>`;
+const aq=$('#aq');aq.oninput=()=>{admQ=aq.value;const p=aq.selectionStart;admin();const n=$('#aq');n.focus();n.setSelectionRange(p,p)};
+m.querySelectorAll('[data-ver]').forEach(b=>b.onclick=()=>{const i=+b.dataset.ver;admOpen=admOpen===i?null:i;admin()});
+m.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>admDelete(+b.dataset.del,b.dataset.id));
+$('#alog').onclick=()=>copy(['id,sitio,estado,fecha_registro,motivo,borrado',...lg.map(x=>[x.id,x.sitio,x.estado,x.fecha_registro,x.motivo,x.borrado].join(','))].join('\n'));
+const ad=$('#adisc');if(ad)ad.onclick=()=>confirmBox('¿Descartar la encuesta en curso?','Se perderán las respuestas no guardadas de esta encuesta. No quedará ningún registro.','Sí, descartar',()=>{st=null;admin();$('#amsg').textContent='Encuesta en curso descartada.'});
+admTabsBind();admLoginBind();$('#aout').onclick=admExit;scrollTo(0,0)}
+function admExit(){admOn=0;admOpen=null;admQ='';admTab='reg';render()}
+function admTabs(){return`<div class="tabs" role="tablist"><button role="tab" data-tab="reg" aria-selected="${admTab==='reg'}">Registros</button><button role="tab" data-tab="res" aria-selected="${admTab==='res'}">Resultados <span class="live" aria-hidden="true"></span></button></div>`}
+function admTabsBind(){m.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{admTab=b.dataset.tab;admin()})}
+/* ---- Resultados en vivo: se recalculan cada 3 s y cuando cambian los datos guardados ---- */
+const pct=(a,b)=>b?Math.round(100*a/b):0,fmtP=(a,b)=>b?pct(a,b)+'%':'–';
+function admLbl(q,v,c){let o;try{o=typeof q.o==='function'?q.o(c,{p14:SRC.map(x=>x[0])}):q.o}catch(e){o=null}const h=(o||[]).find(x=>x[0]===v);return h?L(h):String(v)}
+function admIdx(q,v,c){let o;try{o=typeof q.o==='function'?q.o(c,{p14:SRC.map(x=>x[0])}):q.o}catch(e){o=null}const i=(o||[]).findIndex(x=>x[0]===v);return i<0?999:i}
+function hbars(items,n,note){/* items: [{l,c}] ordenados; una sola serie, color de marca */const mx=Math.max(1,...items.map(x=>x.c));
+return`<div class="hb">${items.map(x=>`<div class="hr" title="${esc(x.l)}: ${x.c} de ${n} (${fmtP(x.c,n)})"><span class="hl">${esc(x.l)}</span><span class="ht"><i style="width:${n?Math.max(x.c?2:0,100*x.c/n):0}%"></i></span><span class="hv"><b>${fmtP(x.c,n)}</b> <small>${x.c}</small></span></div>`).join('')}</div>${note?`<p class="note">${note}</p>`:''}`}
+function admRes(){nav.hidden=true;pb.style.width='0';const all=admRows(),sites=[...new Set(all.map(r=>r.sitio).filter(Boolean))];if(admF!=='all'&&!sites.includes(admF))admF='all';
+const R=all.filter(r=>admF==='all'||r.sitio===admF),C=R.filter(r=>r.estado==='completa'),ref=R.filter(r=>r.estado==='rechazo'||r.estado==='no_consiente').length,dup=R.filter(r=>r.estado==='duplicado').length;
+const durs=C.map(r=>+r.duracion_s).filter(x=>x>0).sort((a,b)=>a-b),med=durs.length?durs[Math.floor(durs.length/2)]:0;
+const sm30=C.filter(r=>r.p9===1).length,sm12=C.filter(r=>r.p9===1||r.p10===1).length;
+admSig=JSON.stringify(all).length+':'+all.length;
+/* por día (últimos 14 días con datos) */
+const days={};R.forEach(r=>{if(!r.fecha)return;const d=days[r.fecha]||(days[r.fecha]={c:0,f:0});if(r.estado==='completa')d.c++;else if(r.estado!=='duplicado')d.f++});
+const dk=Object.keys(days).sort().slice(-14),dmx=Math.max(1,...dk.map(k=>days[k].c+days[k].f));
+const dayChart=dk.length?`<div class="cols">${dk.map(k=>{const d=days[k];return`<div class="col" title="${k}: ${d.c} completas, ${d.f} rechazos"><div class="cb"><i class="f" style="height:${100*d.f/dmx}%"></i><i style="height:${100*d.c/dmx}%"></i></div><span>${k.slice(8)}/${k.slice(5,7)}</span><small>${d.c+d.f}</small></div>`}).join('')}</div><div class="lg"><span><i></i>Completas</span><span><i class="f"></i>Rechazos / no consiente</span></div>`:'<p class="note">Aún no hay registros.</p>';
+/* edad */
+const ages=C.map(r=>+r.p1).filter(x=>x>=18),bins=[[18,29],[30,39],[40,49],[50,59],[60,69],[70,99]];
+const ageChart=hbars(bins.map(([a,b])=>({l:b===99?a+'+':a+'–'+b,c:ages.filter(x=>x>=a&&x<=b).length})),ages.length,ages.length?`Edad mediana: <b>${ages.slice().sort((a,b)=>a-b)[Math.floor(ages.length/2)]}</b> años · n = ${ages.length}`:'');
+/* preguntas */
+const secs={};Q.forEach(q=>{if(q.k==='num'||q.id==='pd'||q.id==='p19')return;const ans=C.filter(r=>r[q.id]!=null&&r[q.id]!=='');const n=ans.length;let items;
+const multiC=new Set(ans.map(r=>r.pais));const pre=typeof q.o==='function'&&multiC.size>1;
+const cnt={};ans.forEach(r=>{const vs=Array.isArray(r[q.id])?r[q.id]:[r[q.id]];vs.forEach(v=>{const key=(pre?r.pais+'|':'')+v;(cnt[key]||(cnt[key]={l:(pre?r.pais+' · ':'')+admLbl(q,v,r.pais),c:0,o:(pre?r.pais:'')+String(admIdx(q,v,r.pais)).padStart(3,'0')})).c++})});
+items=Object.values(cnt).sort((a,b)=>a.o<b.o?-1:a.o>b.o?1:0);
+const body=n?hbars(items,n,`n = ${n}${q.k==='multi'?' · respuesta múltiple: los porcentajes pueden sumar más de 100%':''}`):'<p class="note">Sin respuestas todavía.</p>';
+(secs[q.s]||(secs[q.s]=[])).push(`<section class="card"><h3>${esc(T(q.t))}</h3>${body}</section>`)});
+m.innerHTML=`<p class="sec">Administrador</p><h1>Panel de administrador</h1>${admTabs()}
+<div class="adm-bar"><label class="sec" for="af2" style="margin:0">Sitio</label><select id="af2" class="fsel"><option value="all">Todos los sitios</option>${sites.map(k=>`<option value="${esc(k)}" ${admF===k?'selected':''}>${esc(SITES[k]?.n||k)}</option>`).join('')}</select><span class="grow"></span><span class="note"><span class="live"></span> En vivo · actualizado ${stamp(new Date()).slice(11)}</span></div>
+<div class="stats k4"><div><b>${C.length}</b><span>Encuestas completas</span></div><div><b>${ref}</b><span>Rechazos</span></div><div><b>${fmtP(C.length,C.length+ref)}</b><span>Tasa de respuesta</span></div><div><b>${med?Math.floor(med/60)+':'+String(med%60).padStart(2,'0'):'–'}</b><span>Duración mediana</span></div></div>
+${dup?`<p class="note">${dup} persona(s) dijeron que ya habían respondido (no se cuentan).</p>`:''}
+<section class="card hero"><h3>Automedicación</h3><div class="hero2"><div><div class="ring" style="--p:${pct(sm30,C.length)}"><b>${fmtP(sm30,C.length)}</b></div><p>en los últimos <b>30 días</b><br><small>${sm30} de ${C.length}</small></p></div><div><div class="ring" style="--p:${pct(sm12,C.length)}"><b>${fmtP(sm12,C.length)}</b></div><p>en los últimos <b>12 meses</b><br><small>${sm12} de ${C.length}</small></p></div></div></section>
+<section class="card"><h3>Encuestas por día</h3>${dayChart}</section>
+${Object.entries(u().secs).map(([k,t])=>`<h2>${esc(t)}</h2>${k==='A'?`<section class="card"><h3>Edad</h3>${ageChart}</section>`:''}${(secs[k]||[]).join('')}`).join('')}
+<p class="note">Se cuentan las encuestas completas ${admScope()}${auth?'':' (inicie sesión en la pestaña Registros para ver todo el estudio)'}. Pase el dedo o el cursor sobre una barra para ver el detalle.</p>
+<div class="row"><button class="btn" id="aout">Salir del administrador</button></div>`;
+admTabsBind();$('#af2').onchange=e=>{admF=e.target.value;admRes()};$('#aout').onclick=admExit}
+setInterval(()=>{if(!admOn||admTab!=='res'||!document.getElementById('af2')||document.querySelector('.modal'))return;const a=admRows(),sig=JSON.stringify(a).length+':'+a.length;if(sig===admSig)return;const y=scrollY;admRes();scrollTo(0,y)},3000);
+addEventListener('storage',e=>{if(e.key===KEY)syncPaint();if(e.key===KEY&&admOn&&admTab!=='res'){const y=scrollY;admin();scrollTo(0,y)}});
+$('#adm').onclick=admPrompt;
+try{if('serviceWorker'in navigator&&location.protocol==='https:'&&window.top===window)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+try{localStorage.removeItem('encuesta_v2_correos_pendientes')}catch(e){}
+document.documentElement.lang=lang;render();
+}
+</script>
+</body>
+</html>
