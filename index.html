@@ -539,7 +539,9 @@ else if(p.t==='oval'){x.beginPath();x.ellipse(0,0,15,8.5,0,0,6.29);x.fillStyle=p
 else{const w=18,h=8;rr(w,h,4);x.fillStyle=acc;x.fill();x.stroke()}
 x.restore()}
 function draw(){const dm=dark();x.clearRect(0,0,W,H);for(const p of P){p.x+=p.vx;p.y+=p.vy;p.a+=p.va;if(p.x<-30)p.x=W+30;if(p.x>W+30)p.x=-30;if(p.y<-30){p.y=H+30;p.x=Math.random()*W}if(p.y>H+30)p.y=-30;
-const dx=p.x-px,dy=p.y-py,d2=dx*dx+dy*dy;if(d2<16900){const f=(1-d2/16900)*.9;p.x+=dx/130*f;p.y+=dy/130*f;p.a+=.01*f}shape(p,dm)}}
+const dx=p.x-px,dy=p.y-py,d2=dx*dx+dy*dy;if(d2<16900){const f=(1-d2/16900)*.9;p.x+=dx/130*f;p.y+=dy/130*f;p.a+=.01*f}}
+const L=Math.max(170,Math.min(240,Math.sqrt(W*H/P.length)*.95)),ln=dm?'57,208,166':'11,74,74';x.lineWidth=1.2;for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++){const a=P[i],b=P[j],d=Math.hypot(a.x-b.x,a.y-b.y);if(d<L){x.strokeStyle=`rgba(${ln},${(1-d/L)*(dm?.4:.34)})`;x.beginPath();x.moveTo(a.x,a.y);x.lineTo(b.x,b.y);x.stroke()}}
+for(const p of P){x.beginPath();x.arc(p.x,p.y,3,0,6.29);x.fillStyle=`rgba(${ln},.12)`;x.fill();shape(p,dm)}}
 function loop(){draw();raf=requestAnimationFrame(loop)}
 function start(){cancelAnimationFrame(raf);if(rd.matches||document.hidden){draw();return}loop()}
 size();start();addEventListener('resize',()=>{size();start()});document.addEventListener('visibilitychange',start);rd.addEventListener?.('change',start);
