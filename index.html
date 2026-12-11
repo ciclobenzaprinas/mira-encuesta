@@ -8,7 +8,7 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="claude:search" content="Formulario de encuesta multilingüe (español, inglés, portugués) sobre uso de medicamentos e información de salud, para aplicar en farmacias desde una tablet o celular. Una pregunta por pantalla con botones grandes, barra de progreso y saltos automáticos. Guarda las respuestas en el dispositivo, registra rechazos y exporta un CSV codificado.">
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#0b4a4a">
+<meta name="theme-color" content="#103F3C">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -17,7 +17,7 @@
    PICTURE: la pregunta misma, grande, con opciones como fichas táctiles.
    COLOUR/TYPE: verde petróleo profundo #0b4a4a, blanco, acento menta #39d0a6; Atkinson Hyperlegible.
    LAYOUT: una columna de 640px, barra superior con sitio e idioma, progreso fino. */
-:root{color-scheme:light dark;--bg:light-dark(#f6f8f7,#0d1716);--card:light-dark(#ffffff,#13211f);--ink:light-dark(#0f1f1e,#e8f1ef);--mute:light-dark(#53686a,#9bb3b0);--line:light-dark(#d5e0de,#26413d);--deep:#0b4a4a;--acc:#39d0a6;--sel:light-dark(#e2f7f0,#123a33)}
+:root{color-scheme:light dark;--bg:light-dark(#f3faf7,#0c1d1b);--card:light-dark(#ffffff,#13211f);--ink:light-dark(#0f1f1e,#e8f1ef);--mute:light-dark(#53686a,#9bb3b0);--line:light-dark(#d5e0de,#26413d);--deep:#0F766E;--dark:#103F3C;--acc:light-dark(#0F766E,#5cc7b8);--blue:#365BCC;--coral:#E97C66;--gold:#E6B956;--mint:#E8F5EF;--sel:light-dark(#E8F5EF,#123a36)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
@@ -89,10 +89,10 @@ mark{background:#ffe58a;color:#3a2c00;border-radius:4px;padding:0 3px}
 .tabs button{font:inherit;font-weight:700;background:none;border:0;border-bottom:3px solid transparent;margin-bottom:-2px;padding:10px 16px;min-height:48px;color:var(--mute);cursor:pointer;display:flex;gap:8px;align-items:center}
 .tabs button[aria-selected=true]{color:var(--ink);border-color:var(--deep)}
 :root .tabs button[aria-selected=true]{border-color:light-dark(var(--deep),var(--acc))}
-.sync{margin:14px 0;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-size:15px;display:flex;flex-wrap:wrap;align-items:center;gap:6px}.sync .btn{margin-left:auto}.btn.sm{padding:6px 12px;font-size:14px;min-height:0}.dot{display:inline-block;width:10px;height:10px;border-radius:50%}.dot.ok{background:var(--acc)}.dot.warn{background:#e0a100}
+.sync{margin:14px 0;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-size:15px;display:flex;flex-wrap:wrap;align-items:center;gap:6px}.sync .btn{margin-left:auto}.btn.sm{padding:6px 12px;font-size:14px;min-height:0}.dot{display:inline-block;width:10px;height:10px;border-radius:50%}.dot.ok{background:var(--acc)}.dot.warn{background:var(--gold)}
 .adm .who{font-size:13px;font-weight:700;letter-spacing:.02em}.adm .who:not(:empty){margin-left:6px}.adm.on{color:var(--acc)}
-.live{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 0 #39d0a680;animation:pulse 2s infinite}
-@keyframes pulse{70%{box-shadow:0 0 0 8px #39d0a600}100%{box-shadow:0 0 0 0 #39d0a600}}
+.live{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 0 #0F766E80;animation:pulse 2s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 8px #0F766E00}100%{box-shadow:0 0 0 0 #0F766E00}}
 .fsel{font:inherit;padding:8px 12px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:inherit;min-height:44px}
 .stats.k4{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:0 0 12px}
@@ -108,7 +108,7 @@ mark{background:#ffe58a;color:#3a2c00;border-radius:4px;padding:0 3px}
 .col{flex:1 1 0;display:flex;flex-direction:column;align-items:center;gap:2px;height:100%;font-size:12px;color:var(--mute)}
 .col .cb{flex:1;width:100%;max-width:38px;display:flex;flex-direction:column-reverse;gap:2px}
 .col .cb i{display:block;background:light-dark(var(--deep),var(--acc));border-radius:4px 4px 0 0;transition:height .5s}
-.col .cb i.f,.lg i.f{background:light-dark(#9db3b0,#4d6b67)}
+.col .cb i.f,.lg i.f{background:var(--coral)}
 .col small{color:var(--ink);font-weight:700}
 .lg{display:flex;gap:16px;font-size:13px;color:var(--mute);margin-top:8px}.lg i{display:inline-block;width:12px;height:12px;border-radius:3px;background:light-dark(var(--deep),var(--acc));margin-right:6px;vertical-align:-1px}
 .hero2{display:flex;gap:24px;flex-wrap:wrap;justify-content:space-around;text-align:center}.hero2 p{margin:8px 0 0;font-size:14px}.hero2 small{color:var(--mute)}
@@ -121,7 +121,7 @@ mark{background:#ffe58a;color:#3a2c00;border-radius:4px;padding:0 3px}
 /* ===== Identidad MIRA: fondo de partículas y animaciones ===== */
 #fx{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
 header,.bar,main{position:relative;z-index:1}.nav{z-index:2}
-header{background:linear-gradient(120deg,var(--deep) 0%,#0e5d5a 55%,#0b4a4a 100%);background-size:200% 100%;animation:sheen 14s ease-in-out infinite alternate;box-shadow:0 2px 18px #0b4a4a33}
+header{background:linear-gradient(120deg,#103F3C 0%,#0F766E 55%,#103F3C 100%);background-size:200% 100%;animation:sheen 14s ease-in-out infinite alternate;box-shadow:0 2px 18px #103F3C33}
 @keyframes sheen{to{background-position:100% 0}}
 header .logo{transition:transform .4s cubic-bezier(.2,.8,.2,1)}header .logo:hover{transform:scale(1.06) rotate(-2deg)}
 .scr-in>*{animation:scrIn .45s cubic-bezier(.2,.8,.2,1) both}
@@ -133,7 +133,7 @@ header .logo{transition:transform .4s cubic-bezier(.2,.8,.2,1)}header .logo:hove
 .scr-in .opts>*:nth-child(1){animation-delay:.1s}.scr-in .opts>*:nth-child(2){animation-delay:.14s}.scr-in .opts>*:nth-child(3){animation-delay:.18s}.scr-in .opts>*:nth-child(4){animation-delay:.22s}.scr-in .opts>*:nth-child(5){animation-delay:.26s}.scr-in .opts>*:nth-child(6){animation-delay:.3s}.scr-in .opts>*:nth-child(n+7){animation-delay:.34s}
 @keyframes optIn{from{opacity:0;transform:translateX(-12px)}to{opacity:1;transform:none}}
 .opt,.btn,.tabs button,.adm{transition:transform .15s ease,background-color .2s,border-color .2s,box-shadow .2s,color .2s}
-.opt:hover{box-shadow:0 4px 16px #0b4a4a1f}.opt:active,.btn:active,.adm:active{transform:scale(.97)}
+.opt:hover{box-shadow:0 4px 16px #0F766E24}.opt:active,.btn:active,.adm:active{transform:scale(.97)}
 .opt[aria-pressed=true]{animation:pick .35s cubic-bezier(.2,.8,.2,1)}
 @keyframes pick{40%{transform:scale(1.025)}}
 .opt[aria-pressed=true] .k{transition:box-shadow .25s,background-color .25s}
@@ -161,7 +161,7 @@ header .logo{transition:transform .4s cubic-bezier(.2,.8,.2,1)}header .logo:hove
 </head>
 <body>
 <canvas id="fx" aria-hidden="true"></canvas>
-<header><img src="logo.svg" alt="MIRA" class="logo" width="98" height="35"><b id="hd">Encuesta</b>
+<header><img src="logo.svg" alt="MIRA" class="logo" width="142" height="34"><b id="hd">Encuesta</b>
 <select id="lang" aria-label="Idioma / Language"><option value="es">Español</option><option value="en">English</option><option value="pt">Português</option></select>
 <button class="adm" id="adm" type="button" aria-label="Administrador" title="Administrador"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M7 11V8a5 5 0 0 1 10 0v3M5 11h14v10H5z"/></svg></button>
 </header>
@@ -528,19 +528,19 @@ new MutationObserver(()=>{const k=key();if(k===last)return;const back=st&&typeof
 const dark=()=>{const t=document.documentElement.dataset.theme;return t?t==='dark':dk.matches};
 const TYPES=['caps','caps','caps','tab','tab','oval','mini'];
 function size(){D=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;c.width=W*D;c.height=H*D;x.setTransform(D,0,0,D,0,0);const n=Math.round(Math.min(34,Math.max(12,W*H/38000)));
-P=Array.from({length:n},(_,i)=>({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.22,vy:-.05-Math.random()*.18,a:Math.random()*6.28,va:(Math.random()-.5)*.006,s:.75+Math.random()*.7,t:TYPES[i%TYPES.length],c:i%3}))}
+P=Array.from({length:n},(_,i)=>({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.22,vy:-.05-Math.random()*.18,a:Math.random()*6.28,va:(Math.random()-.5)*.006,s:.75+Math.random()*.7,t:TYPES[i%TYPES.length],c:i%4}))}
 function rr(w,h,r){x.beginPath();x.moveTo(-w/2+r,-h/2);x.arcTo(w/2,-h/2,w/2,h/2,r);x.arcTo(w/2,h/2,-w/2,h/2,r);x.arcTo(-w/2,h/2,-w/2,-h/2,r);x.arcTo(-w/2,-h/2,w/2,-h/2,r);x.closePath()}
-function shape(p,dm){const A=dm?.5:.42,acc=`rgba(57,208,166,${A})`,deep=dm?`rgba(160,215,205,${A*.8})`:`rgba(11,74,74,${A*.75})`,soft=dm?`rgba(232,241,239,${A*.55})`:`rgba(255,255,255,${A*1.6})`,edge=dm?`rgba(160,215,205,${A})`:`rgba(11,74,74,${A*.9})`;
+function shape(p,dm){const A=dm?.55:.5,PAL=[[15,118,110],[54,91,204],[233,124,102],[230,185,86]],col=k=>{const c=PAL[k];return`rgba(${c[0]},${c[1]},${c[2]},${A})`},acc=col(p.c%4),deep=col((p.c+1)%4),soft=dm?`rgba(232,245,239,${A*.5})`:`rgba(255,255,255,${Math.min(1,A*1.7)})`,edge=dm?`rgba(170,220,210,${A})`:`rgba(16,63,60,${A*.85})`;
 x.save();x.translate(p.x,p.y);x.rotate(p.a);x.scale(p.s,p.s);x.lineWidth=1.4;x.strokeStyle=edge;
-if(p.t==='caps'){const w=34,h=13;x.save();rr(w,h,h/2);x.clip();x.fillStyle=p.c===1?deep:acc;x.fillRect(-w/2,-h/2,w/2,h);x.fillStyle=p.c===2?acc:soft;x.fillRect(0,-h/2,w/2,h);x.restore();rr(w,h,h/2);x.stroke();x.beginPath();x.moveTo(0,-h/2);x.lineTo(0,h/2);x.stroke();
+if(p.t==='caps'){const w=34,h=13;x.save();rr(w,h,h/2);x.clip();x.fillStyle=acc;x.fillRect(-w/2,-h/2,w/2,h);x.fillStyle=p.c%2?deep:soft;x.fillRect(0,-h/2,w/2,h);x.restore();rr(w,h,h/2);x.stroke();x.beginPath();x.moveTo(0,-h/2);x.lineTo(0,h/2);x.stroke();
  x.beginPath();x.strokeStyle=`rgba(255,255,255,${dm?.25:.55})`;x.lineWidth=2;x.moveTo(-w/2+6,-h/2+3.5);x.lineTo(-3,-h/2+3.5);x.stroke()}
-else if(p.t==='tab'){const r=10;x.beginPath();x.arc(0,0,r,0,6.29);x.fillStyle=p.c===0?acc:soft;x.fill();x.stroke();x.beginPath();x.moveTo(-r+3,0);x.lineTo(r-3,0);x.stroke()}
-else if(p.t==='oval'){x.beginPath();x.ellipse(0,0,15,8.5,0,0,6.29);x.fillStyle=p.c===2?deep:soft;x.fill();x.stroke();x.beginPath();x.moveTo(0,-5);x.lineTo(0,5);x.stroke()}
+else if(p.t==='tab'){const r=10;x.beginPath();x.arc(0,0,r,0,6.29);x.fillStyle=p.c%2?acc:soft;x.fill();x.stroke();x.beginPath();x.moveTo(-r+3,0);x.lineTo(r-3,0);x.stroke()}
+else if(p.t==='oval'){x.beginPath();x.ellipse(0,0,15,8.5,0,0,6.29);x.fillStyle=p.c%2?soft:deep;x.fill();x.stroke();x.beginPath();x.moveTo(0,-5);x.lineTo(0,5);x.stroke()}
 else{const w=18,h=8;rr(w,h,4);x.fillStyle=acc;x.fill();x.stroke()}
 x.restore()}
 function draw(){const dm=dark();x.clearRect(0,0,W,H);for(const p of P){p.x+=p.vx;p.y+=p.vy;p.a+=p.va;if(p.x<-30)p.x=W+30;if(p.x>W+30)p.x=-30;if(p.y<-30){p.y=H+30;p.x=Math.random()*W}if(p.y>H+30)p.y=-30;
 const dx=p.x-px,dy=p.y-py,d2=dx*dx+dy*dy;if(d2<16900){const f=(1-d2/16900)*.9;p.x+=dx/130*f;p.y+=dy/130*f;p.a+=.01*f}}
-const L=Math.max(170,Math.min(240,Math.sqrt(W*H/P.length)*.95)),ln=dm?'57,208,166':'11,74,74';x.lineWidth=1.2;for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++){const a=P[i],b=P[j],d=Math.hypot(a.x-b.x,a.y-b.y);if(d<L){x.strokeStyle=`rgba(${ln},${(1-d/L)*(dm?.4:.34)})`;x.beginPath();x.moveTo(a.x,a.y);x.lineTo(b.x,b.y);x.stroke()}}
+const L=Math.max(170,Math.min(240,Math.sqrt(W*H/P.length)*.95)),ln=dm?'92,199,184':'15,118,110';x.lineWidth=1.2;for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++){const a=P[i],b=P[j],d=Math.hypot(a.x-b.x,a.y-b.y);if(d<L){x.strokeStyle=`rgba(${ln},${(1-d/L)*(dm?.4:.34)})`;x.beginPath();x.moveTo(a.x,a.y);x.lineTo(b.x,b.y);x.stroke()}}
 for(const p of P){x.beginPath();x.arc(p.x,p.y,3,0,6.29);x.fillStyle=`rgba(${ln},.12)`;x.fill();shape(p,dm)}}
 function loop(){draw();raf=requestAnimationFrame(loop)}
 function start(){cancelAnimationFrame(raf);if(rd.matches||document.hidden){draw();return}loop()}
