@@ -1,4 +1,4 @@
-const C='mira-v8';
+const C='mira-v9';
 const FILES=['./','./index.html','./manifest.json','./places-CL.json','./places-UK.json','./places-BR.json','./logo.svg','./favicon.svg','./icon-192.png','./icon-512.png'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(FILES)))});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
