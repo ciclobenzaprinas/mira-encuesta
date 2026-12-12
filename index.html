@@ -315,13 +315,13 @@ m.innerHTML=`<h1>${u().setup}</h1><h2>${u().site}</h2><div class="opts">${Object
 m.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{cfg0.site=b.dataset.s;lang=SITES[b.dataset.s].l;sel.value=lang;setup()});
 $('#go').onclick=()=>{if(!cfg0.site){$('#er').textContent=u().req;return}cfg={site:cfg0.site,c:SITES[cfg0.site].c,enc:cfg0.enc||'',lang};store(CFG,cfg);lockPaint();render()}}
 function home(){nav.hidden=true;pb.style.width='0';const r=rows().filter(x=>x.sitio===cfg.site),c=r.filter(x=>x.estado==='completa').length,f=r.filter(x=>x.estado==='rechazo'||x.estado==='no_consiente').length;
-m.innerHTML=`<p class="sec">${SITES[cfg.site].n} · ${cfg.enc?esc(u().encL+' '+cfg.enc):esc(u().auto)}</p><h1>${u().title}</h1><div class="row"><button class="btn" id="ns">${u().newS}</button><button class="btn ghost" id="rf">${u().refuse}</button></div><p class="err" id="msg" style="color:var(--deep)"></p>
+m.innerHTML=`<p class="sec">${SITES[cfg.site].n} · ${cfg.enc?esc(u().encL+' '+cfg.enc):esc(u().auto)}</p><h1>${u().title}</h1><div class="row"><button class="btn" id="ns">${u().newS}</button>${cfg.enc?`<button class="btn ghost" id="rf">${u().refuse}</button>`:''}</div><p class="err" id="msg" style="color:var(--deep)"></p>
 ${cfg.enc?`<div class="stats"><div><b>${c}</b><span>${u().done}</span></div><div><b>${f}</b><span>${u().ref}</span></div><div><b>${c+f?Math.round(100*c/(c+f))+'%':'–'}</b><span>${u().rate}</span></div></div>
 <div class="sync" id="syn">${syncHTML()}</div>`:''}${isAdm()?`<h2>${u().exp}</h2><p class="note">${u().local}</p><div class="row"><button class="btn ghost" id="dl">${u().dl}</button><button class="btn ghost" id="cp">${u().copy}</button><button class="btn ghost" id="cb">${u().book}</button></div><textarea id="ta" readonly hidden></textarea>
 
 <div class="row"><button class="btn ghost" id="cs">${u().change}</button><button class="btn ghost" id="del">${u().clear}</button></div>`:''}`;
 $('#ns').onclick=()=>{st={a:{},i:0,t0:Date.now(),ord:{},pid:newId()};render()};
-$('#rf').onclick=()=>confirmBox(u().rfQ,u().rfH,u().yesR,()=>{save({estado:'rechazo'});home();$('#msg').textContent=u().refused});
+if($('#rf'))$('#rf').onclick=()=>confirmBox(u().rfQ,u().rfH,u().yesR,()=>{save({estado:'rechazo'});home();$('#msg').textContent=u().refused});
 syncBind();if(isAdm()){$('#dl').onclick=()=>{const csv=toCSV();try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+csv],{type:'text/csv'}));a.download='encuesta_'+cfg.site+'_'+today()+'.csv';document.body.appendChild(a);a.click();a.remove()}catch(e){}showTA(csv,u().dlfail)};
 $('#cp').onclick=()=>copy(toCSV());$('#cb').onclick=()=>copy(codebook());
 $('#cs').onclick=()=>{cfg0={site:cfg.site,enc:cfg.enc||''};cfg=null;render()};
