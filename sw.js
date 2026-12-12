@@ -1,6 +1,6 @@
-const C='mira-v12';
-const FILES=['./','./index.html','./manifest.json','./places-CL.json','./places-UK.json','./places-BR.json','./logo.svg','./favicon.svg','./icon-192.png','./icon-512.png'];
-self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(FILES)))});
+const C='mira-v13';
+const FILES=['./','./index.html','./manifest.json','./places-CL.json','./places-UK.json','./places-BR.json','./logo.svg?v=3','./favicon.svg?v=3','./icon-192.png?v=3','./icon-192.png','./icon-512.png','./icon-512.png?v=3'];
+self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(FILES.map(u=>new Request(u,{cache:'reload'})))))});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 // Solo se guardan en caché los archivos de la app. Las llamadas a la base de datos
 // (otro dominio) y los POST nunca se guardan en caché.
