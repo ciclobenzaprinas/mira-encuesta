@@ -8,4 +8,4 @@ App web (PWA) de la encuesta del estudio MIRA. Este repositorio contiene **solo 
 
 ## Encuestadores
 
-Los usuarios habilitados están en la lista `USERS` de `index.html`. Cada uno guarda solo la huella SHA-256 de `mira|usuario-en-minúsculas|contraseña`, nunca la contraseña. Con `admin:1` el usuario también puede abrir el panel de administrador. Si nadie inicia sesión en el candado, la respuesta se registra como autoaplicada (encuestador = AUTO).
+Los usuarios habilitados están en la lista `USERS` de `index.html`. Cada uno guarda solo la huella SHA-256 de `mira|usuario-en-minúsculas|contraseña`, nunca la contraseña. Con `admin:1` el usuario también puede abrir el panel de administrador. Si nadie inicia sesión en el candado, la encuesta la responde el propio participante: se registra con modalidad `sin_encuestador` y el campo encuestador vacío.
